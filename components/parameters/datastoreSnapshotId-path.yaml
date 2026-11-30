@@ -1,0 +1,8 @@
+name: snapshotId
+in: path
+description: Morpheus ID of the datastore snapshot
+required: true
+schema:
+  type: integer
+  format: int64
+example: 4
