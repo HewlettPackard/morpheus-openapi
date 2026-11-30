@@ -5,6 +5,8 @@ post:
 
     The returned `url` and `headers.X-LEASE-TOKEN` are used together to establish the websocket connection.
 
+    Returns `404` when the server is not found. Returns `400` when the server has no console host or SSH host address set (no lease is created on the agent), or when the agent fails to create the lease.
+
     ### Sample Usage
     ```bash
     curl -X POST "https://CHANGEME/api/lease-token/vnc/97?timeout=300000" \
@@ -115,7 +117,7 @@ post:
                 succes: false
                 message: "Invalid serverId: 999999"
     '400':
-      description: Failed to create lease token
+      description: Server has no console host or SSH host address, or the agent failed to create the lease token
       content:
         application/json:
           schema:
@@ -133,5 +135,9 @@ post:
               value:
                 success: false
                 message: lease creation failed
+            No Host Address:
+              value:
+                success: false
+                message: Server 97 has no consoleHost or sshHost set; cannot build lease URL
     '5XX':
       $ref: ../components/responses/5xx.yaml
