@@ -15,10 +15,6 @@ properties:
       - 'null'
   status:
     type: string
-  statusMessage:
-    type:
-      - string
-      - 'null'
   state:
     type:
       - string
@@ -37,9 +33,7 @@ properties:
     format: int64
     description: Total size of the snapshot in bytes. Null when not populated.
   zone:
-    type:
-      - object
-      - 'null'
+    type: object
     properties:
       id:
         type: integer
@@ -56,15 +50,6 @@ properties:
         format: int64
       name:
         type: string
-  volume:
-    type:
-      - object
-      - 'null'
-    description: Backing storage volume reference, when available.
-    properties:
-      id:
-        type: integer
-        format: int64
   parentSnapshot:
     type:
       - object

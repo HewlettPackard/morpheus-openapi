@@ -6,17 +6,18 @@
       "description": "A snapshot created via the Morpheus api",
       "externalId": "array-snapshot-42",
       "status": "complete",
-      "statusMessage": null,
       "state": null,
       "snapshotType": "datastore",
       "snapshotCreated": "2026-11-17T20:00:00Z",
       "maxStorage": 15032385536,
-      "zone": null,
+      "zone": {
+        "id": 1,
+        "name": "My Cloud"
+      },
       "datastore": {
         "id": 7,
         "name": "datastore-1"
       },
-      "volume": null,
       "parentSnapshot": null,
       "snapshotFiles": [],
       "currentlyActive": true,
