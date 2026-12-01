@@ -1,0 +1,204 @@
+post:
+  summary: Upload a Managed Disk
+  description: |
+    Requires `admin-servers` at `full` and full access to the HVM VM under normal site, zone, and tenant visibility. The upload is scoped to that VM and its owning account.
+
+    Check transfer capabilities and use an eligible datastore ID and the reported limits. Send raw qcow2 bytes as `application/vnd.morpheus.disk.qcow2;version=1` with exactly one of each required header. Do not send `Content-Encoding` or `Transfer-Encoding`; chunked bodies, multipart, base64 JSON, and compression wrappers are not supported.
+
+    A new upload is staged and its complete length and digest verified before HTTP `202`. Background qcow2 validation and commit are separate. Poll the transfer endpoint with `operation.id`. On timeout, retry with the original actor, owning account, key and unmodified input; an exact replay returns the existing disk and operation and includes `replay: true`.
+  operationId: uploadManagedDisk
+  tags:
+    - Hosts
+  parameters:
+    - $ref: ../components/parameters/managedDiskServerId-path.yaml
+    - $ref: ../components/parameters/managedDiskIdempotencyKey-header.yaml
+    - name: Content-Length
+      in: header
+      required: true
+      description: Full byte count of the submitted qcow2 body.
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+      example: 196616
+    - name: Content-Digest
+      in: header
+      required: true
+      description: Single RFC 9530 SHA-256 digest over the submitted bytes (base64 of the 32-byte digest).
+      schema:
+        type: string
+        pattern: '^sha-256=:[A-Za-z0-9+/]{43}=:$'
+      example: 'sha-256=:mZRYvVgh4lUHcMtd9leH71TMCxWQAFv5m00uzyG/Ecg=:'
+    - name: Morpheus-Disk-Virtual-Size
+      in: header
+      required: true
+      description: Declared virtual disk size in bytes.
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+      example: 33554432
+    - name: Morpheus-Datastore-Id
+      in: header
+      required: true
+      description: Datastore ID from `eligibleDatastores` in this VM's transfer capabilities.
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+      example: 17
+    - $ref: ../components/parameters/managedDiskCorrelationId-header.yaml
+  requestBody:
+    required: true
+    content:
+      'application/vnd.morpheus.disk.qcow2;version=1':
+        schema:
+          type: string
+          format: binary
+  responses:
+    '202':
+      description: Upload staged for background validation and commit, or existing upload returned on replay.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [success, managedDisk, operation]
+            properties:
+              success:
+                type: boolean
+                const: true
+              managedDisk:
+                $ref: ../components/schemas/managedDisk.yaml
+              operation:
+                $ref: ../components/schemas/managedDiskTransferOperation.yaml
+              replay:
+                type: boolean
+                const: true
+                description: Present only on replay.
+          examples:
+            firstUpload:
+              value:
+                success: true
+                managedDisk:
+                  id: disk-a
+                  serverId: 42
+                  datastoreId: 17
+                  state: staging
+                  format: qcow2-v1
+                  mediaType: 'application/vnd.morpheus.disk.qcow2;version=1'
+                  virtualSize: 33554432
+                  wireSize: 196616
+                  wireSha256: 999458bd5821e2550770cb5df65787ef54cc0b1590005bf99b4d2ecf21bf11c8
+                  createdAt: '2026-11-25T10:00:00Z'
+                  updatedAt: '2026-11-25T10:00:05Z'
+                  expiresAt: '2026-11-25T11:00:00Z'
+                operation:
+                  id: transfer-op-a
+                  type: upload
+                  state: accepted
+                  managedDiskId: disk-a
+                  serverId: 42
+                  createdAt: '2026-11-25T10:00:00Z'
+                  updatedAt: '2026-11-25T10:00:00Z'
+                  expiresAt: '2026-11-26T10:00:00Z'
+                  retryable: false
+            exactReplay:
+              value:
+                success: true
+                replay: true
+                managedDisk:
+                  id: disk-a
+                  serverId: 42
+                  datastoreId: 17
+                  state: staging
+                  format: qcow2-v1
+                  mediaType: 'application/vnd.morpheus.disk.qcow2;version=1'
+                  virtualSize: 33554432
+                  wireSize: 196616
+                  wireSha256: 999458bd5821e2550770cb5df65787ef54cc0b1590005bf99b4d2ecf21bf11c8
+                  createdAt: '2026-11-25T10:00:00Z'
+                  updatedAt: '2026-11-25T10:00:05Z'
+                  expiresAt: '2026-11-25T11:00:00Z'
+                operation:
+                  id: transfer-op-a
+                  type: upload
+                  state: accepted
+                  managedDiskId: disk-a
+                  serverId: 42
+                  createdAt: '2026-11-25T10:00:00Z'
+                  updatedAt: '2026-11-25T10:00:00Z'
+                  expiresAt: '2026-11-26T10:00:00Z'
+                  retryable: false
+    '400':
+      description: A required header is missing, repeated or invalid (`INVALID_HEADER`), transfer encoding was supplied (`INVALID_CONTENT_LENGTH`), or the digest header is malformed (`INVALID_DIGEST`).
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          examples:
+            invalidHeader:
+              value: {success: false, msg: Exactly one Idempotency-Key header is required, errors: {code: INVALID_HEADER}}
+            invalidContentLength:
+              value: {success: false, msg: A complete non-chunked body is required, errors: {code: INVALID_CONTENT_LENGTH}}
+            invalidDigest:
+              value: {success: false, msg: Exactly one RFC 9530 SHA-256 digest is required, errors: {code: INVALID_DIGEST}}
+    '401':
+      $ref: ../components/responses/managedDiskUnauthorized.yaml
+    '403':
+      $ref: ../components/responses/managedDiskForbidden.yaml
+    '404':
+      description: The HVM VM or datastore was not found in the caller's scope.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          example: {success: false, msg: Resource not found, errors: {code: RESOURCE_NOT_FOUND}}
+    '409':
+      description: The idempotency key was already used for a different request (`IDEMPOTENCY_KEY_REUSED`).
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          example: {success: false, msg: Idempotency key was already used for a different request, errors: {code: IDEMPOTENCY_KEY_REUSED}}
+    '413':
+      description: Submitted byte count or declared virtual size exceeds the configured limit.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          examples:
+            uploadLimit:
+              value: {success: false, msg: Upload exceeds the configured maximum, errors: {code: MAX_UPLOAD_BYTES_EXCEEDED}}
+            virtualLimit:
+              value: {success: false, msg: Virtual size exceeds the configured maximum, errors: {code: MAX_VIRTUAL_BYTES_EXCEEDED}}
+    '415':
+      description: Content encoding is unsupported or the exact qcow2 v1 media type was not supplied.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          examples:
+            unsupportedContentEncoding:
+              value: {success: false, msg: Content-Encoding is not supported, errors: {code: UNSUPPORTED_CONTENT_ENCODING}}
+            unsupportedMediaType:
+              value: {success: false, msg: The qcow2 v1 media type is required, errors: {code: UNSUPPORTED_MEDIA_TYPE}}
+    '422':
+      description: Transfer is disabled or storage is ineligible (`STORAGE_UNAVAILABLE`), or synchronous staging validation failed (for example `INTEGRITY_MISMATCH` or `INVALID_DIGEST`). Failures during later validation or commit appear in transfer polling JSON.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          examples:
+            storageUnavailable:
+              value: {success: false, msg: Selected datastore is unavailable for managed qcow2 transfer, errors: {code: STORAGE_UNAVAILABLE}}
+            integrityMismatch:
+              value: {success: false, msg: Managed qcow2 upload failed validation, errors: {code: INTEGRITY_MISMATCH}}
+            invalidDigest:
+              value: {success: false, msg: Managed qcow2 upload failed validation, errors: {code: INVALID_DIGEST}}
+    '503':
+      description: The appliance could not accept this upload (`OPERATION_UNAVAILABLE`).
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          example: {success: false, msg: Managed disk transfer capacity is unavailable, errors: {code: OPERATION_UNAVAILABLE}}

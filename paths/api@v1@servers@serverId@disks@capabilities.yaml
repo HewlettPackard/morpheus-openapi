@@ -1,0 +1,71 @@
+get:
+  summary: Get Managed Disk Capabilities
+  description: |
+    Requires `admin-servers` at `read`, `user`, or `full`. Capabilities are scoped to the authorized HVM VM and its owning account under normal site, zone, and tenant visibility. At `user` level the caller must have created the VM.
+
+    Before uploading, check `capabilities.enabled`, use the reported limits, and select a datastore ID from `eligibleDatastores` for `Morpheus-Datastore-Id`. The list is empty when transfer is disabled. Transfer eligibility alone does not establish attachment eligibility.
+  operationId: getManagedDiskCapabilities
+  tags:
+    - Hosts
+  parameters:
+    - $ref: ../components/parameters/managedDiskServerId-path.yaml
+  responses:
+    '200':
+      description: Managed-disk transfer capabilities and eligible datastore IDs for this VM.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [capabilities, eligibleDatastores]
+            properties:
+              capabilities:
+                $ref: ../components/schemas/managedDiskCapabilities.yaml
+              eligibleDatastores:
+                type: array
+                items:
+                  type: object
+                  required: [id]
+                  properties:
+                    id:
+                      type: integer
+                      format: int64
+          example:
+            capabilities:
+              enabled: true
+              contractVersion: '1.0'
+              format: qcow2-v1
+              mediaType: 'application/vnd.morpheus.disk.qcow2;version=1'
+              acceptedFeatures: []
+              normalizationMode: preserve-submitted-bytes
+              limits:
+                bufferBytes: 1048576
+                maxUploadBytes: 1073741824
+                maxVirtualBytes: 10737418240
+                maxAllocatedBytes: 1073741824
+                maxMetadataBytes: 67108864
+                maxTemporaryBytes: 2147483648
+                maxAmplificationRatio: 64
+                maxConcurrentOperations: 4
+                operationTimeoutSeconds: 900
+                stagingTtlSeconds: 3600
+                idempotencyRetentionSeconds: 86400
+              consumerProfiles: {}
+              sha256: true
+              idempotencyRequired: true
+              lifecycleStates: [staging, validating, committed, failed, expired]
+              operationTypes: [upload, commit, cleanup, download-metadata]
+              headDownload: false
+              rangeDownload: false
+            eligibleDatastores:
+              - id: 17
+    '401':
+      $ref: ../components/responses/managedDiskUnauthorized.yaml
+    '403':
+      $ref: ../components/responses/managedDiskForbidden.yaml
+    '404':
+      description: The HVM VM was not found or is outside the caller's scope.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          example: {success: false, msg: Resource not found, errors: {code: RESOURCE_NOT_FOUND}}

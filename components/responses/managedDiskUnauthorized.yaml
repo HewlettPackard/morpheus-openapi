@@ -1,0 +1,14 @@
+description: Authentication is required or the bearer token is invalid.
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/OAuthError.yaml
+    examples:
+      unauthorized:
+        value:
+          error: unauthorized
+          error_description: Full authentication is required to access this resource
+      invalidToken:
+        value:
+          error: invalid_token
+          error_description: Invalid access token

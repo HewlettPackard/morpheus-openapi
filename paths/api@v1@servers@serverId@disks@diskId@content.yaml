@@ -1,0 +1,73 @@
+get:
+  summary: Download Managed Disk Content
+  description: |
+    Requires `admin-servers` at `read`, `user`, or `full`. The committed disk is scoped to the authorized HVM VM and its owning account under normal site, zone, and tenant visibility. At `user` level the caller must have created the VM.
+
+    Download the complete qcow2 artifact. `Range` is ignored; there is no partial `206` response or supported `HEAD` method. `ETag` identifies an artifact version and does not imply conditional request support. A stream failure after the response is committed cannot change its status. Before using the disk, verify the full byte count and SHA-256 against `Content-Length` and `Content-Digest`.
+  operationId: downloadManagedDiskContent
+  tags:
+    - Hosts
+  parameters:
+    - $ref: ../components/parameters/managedDiskServerId-path.yaml
+    - $ref: ../components/parameters/managedDiskId-path.yaml
+    - $ref: ../components/parameters/managedDiskCorrelationId-header.yaml
+  responses:
+    '200':
+      description: Complete committed qcow2 artifact.
+      headers:
+        Content-Length:
+          required: true
+          description: Number of committed artifact bytes.
+          schema:
+            type: integer
+            format: int64
+          example: 196616
+        Content-Digest:
+          required: true
+          description: Single RFC 9530 SHA-256 digest over the committed bytes (base64 of the 32-byte digest).
+          schema:
+            type: string
+            pattern: '^sha-256=:[A-Za-z0-9+/]{43}=:$'
+          example: 'sha-256=:mZRYvVgh4lUHcMtd9leH71TMCxWQAFv5m00uzyG/Ecg=:'
+        ETag:
+          required: true
+          description: Quoted opaque artifact version.
+          schema:
+            type: string
+          example: '"artifact-v1"'
+        Content-Disposition:
+          required: true
+          description: Attachment name in the form `managed-disk-<diskId>.qcow2`.
+          schema:
+            type: string
+          example: 'attachment; filename="managed-disk-disk-a.qcow2"'
+      content:
+        'application/vnd.morpheus.disk.qcow2;version=1':
+          schema:
+            type: string
+            format: binary
+    '401':
+      $ref: ../components/responses/managedDiskUnauthorized.yaml
+    '403':
+      $ref: ../components/responses/managedDiskForbidden.yaml
+    '404':
+      description: |
+        The HVM VM was not found or is out of scope (`RESOURCE_NOT_FOUND`), or no committed disk with a matching volume was found in that scope (`DISK_NOT_FOUND`).
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          examples:
+            serverNotFound:
+              value: {success: false, msg: Resource not found, errors: {code: RESOURCE_NOT_FOUND}}
+            committedDiskNotFound:
+              value: {success: false, msg: Resource not found, errors: {code: DISK_NOT_FOUND}}
+    '422':
+      description: The committed content was unavailable or did not match the stored length or digest (`INTEGRITY_MISMATCH`).
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          example: {success: false, msg: Committed disk content is unavailable, errors: {code: INTEGRITY_MISMATCH}}
+    '503':
+      description: The stream failed before the HTTP response was committed. No JSON error body is guaranteed.

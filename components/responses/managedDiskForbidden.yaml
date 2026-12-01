@@ -1,0 +1,12 @@
+description: The authenticated caller lacks the required `admin-servers` permission. This platform response has no managed `errors.code`.
+content:
+  application/json:
+    schema:
+      type: object
+      required: [success, msg]
+      properties:
+        success:
+          type: boolean
+          const: false
+        msg:
+          type: string

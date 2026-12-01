@@ -1,0 +1,8 @@
+name: diskId
+in: path
+description: Opaque managed disk ID returned by this API, not a StorageVolume ID.
+required: true
+schema:
+  type: string
+  minLength: 1
+example: disk-a

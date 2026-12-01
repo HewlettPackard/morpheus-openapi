@@ -1,0 +1,103 @@
+get:
+  summary: Get Managed Disk Attachment Operation
+  description: |
+    Requires `admin-servers` at `full` and full access to the HVM VM under normal site, zone, and tenant visibility. The operation and attachment are scoped to that VM and its owning account.
+
+    Poll using `operation.id` from the attach or replace response, not a transfer operation ID. Poll with bounded backoff while `accepted`, `running`, or `reconciliation_required` with `retryable: true`. `succeeded` and `failed` are terminal. `RECONCILIATION_EXHAUSTED` with `retryable: false` is unresolved: stop polling and seek operator attention rather than starting another mutation.
+
+    A found operation returns HTTP `200` even if it failed. Inspect `operation.errorCode` and `operation.errorMessage`, which may also appear during retries or reconciliation. Examples of deferred worker outcomes include `ATTACHMENT_MISMATCH`, `REPLACE_REQUIRES_POWER_OFF`, and `UNSUPPORTED_VM_STATE`. `SLOT_OCCUPIED` can arise during reservation or in worker status.
+  operationId: getManagedDiskAttachmentOperation
+  tags:
+    - Hosts
+  parameters:
+    - $ref: ../components/parameters/managedDiskServerId-path.yaml
+    - $ref: ../components/parameters/managedDiskOperationId-path.yaml
+  responses:
+    '200':
+      description: Attachment record and current attachment operation, including any deferred failure.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskAttachmentResult.yaml
+          examples:
+            attached:
+              value:
+                managedDiskAttachment:
+                  id: attachment-a
+                  serverId: 42
+                  managedDiskId: disk-a
+                  storageVolumeId: 901
+                  state: attached
+                  controllerId: 1136
+                  controllerBus: '0'
+                  unitNumber: 1
+                  device: vdb
+                  operationId: attachment-op-a
+                  dateCreated: '2026-11-25T10:01:00Z'
+                  lastUpdated: '2026-11-25T10:01:15Z'
+                operation:
+                  id: attachment-op-a
+                  type: attach
+                  state: succeeded
+                  retryable: false
+                  dateCreated: '2026-11-25T10:01:00Z'
+                  lastUpdated: '2026-11-25T10:01:15Z'
+            failedReplacement:
+              value:
+                managedDiskAttachment:
+                  id: attachment-a
+                  serverId: 42
+                  managedDiskId: disk-a
+                  storageVolumeId: 901
+                  state: attached
+                  controllerId: 1136
+                  controllerBus: '0'
+                  unitNumber: 1
+                  device: vdb
+                  operationId: attachment-op-b
+                  dateCreated: '2026-11-25T10:01:00Z'
+                  lastUpdated: '2026-11-25T10:02:15Z'
+                operation:
+                  id: attachment-op-b
+                  type: replace
+                  state: failed
+                  retryable: false
+                  errorCode: REPLACE_REQUIRES_POWER_OFF
+                  errorMessage: Managed disk attachment failed (REPLACE_REQUIRES_POWER_OFF)
+                  dateCreated: '2026-11-25T10:02:00Z'
+                  lastUpdated: '2026-11-25T10:02:15Z'
+            reconciliationExhausted:
+              value:
+                managedDiskAttachment:
+                  id: attachment-a
+                  serverId: 42
+                  managedDiskId: disk-a
+                  storageVolumeId: 901
+                  state: reconciliation_required
+                  controllerId: 1136
+                  controllerBus: '0'
+                  unitNumber: 1
+                  device: vdb
+                  operationId: attachment-op-b
+                  dateCreated: '2026-11-25T10:01:00Z'
+                  lastUpdated: '2026-11-25T10:04:30Z'
+                operation:
+                  id: attachment-op-b
+                  type: replace
+                  state: reconciliation_required
+                  retryable: false
+                  errorCode: RECONCILIATION_EXHAUSTED
+                  errorMessage: Managed disk attachment failed (RECONCILIATION_EXHAUSTED)
+                  dateCreated: '2026-11-25T10:02:00Z'
+                  lastUpdated: '2026-11-25T10:04:30Z'
+    '401':
+      $ref: ../components/responses/managedDiskUnauthorized.yaml
+    '403':
+      $ref: ../components/responses/managedDiskForbidden.yaml
+    '404':
+      description: The HVM VM or attachment operation was not found in the caller's scope.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          example: {success: false, msg: Resource not found, errors: {code: RESOURCE_NOT_FOUND}}

@@ -1,0 +1,132 @@
+post:
+  summary: Attach a Managed Disk
+  description: |
+    Requires `admin-servers` at `full` and full access to the HVM VM under normal site, zone, and tenant visibility. The disk and attachment are scoped to that VM and its owning account.
+
+    Attach a committed, unattached disk with a matching volume on a `libvirt-dir` datastore for this exact VM. Not every transfer-eligible datastore is attachable. Choose an existing disk-capable controller and a free, nonreserved unit. A powered-off attach is persistent; a supported running attach updates both live and persisted state. The API does not change VM power state.
+
+    HTTP `202` means the request was accepted, not that the disk is attached. Poll the attachment endpoint with `operation.id`. On timeout, retry with the original actor, owning account, key and unmodified input; an exact replay returns `202` with the same envelope and no replay flag.
+  operationId: attachManagedDisk
+  tags:
+    - Hosts
+  parameters:
+    - $ref: ../components/parameters/managedDiskServerId-path.yaml
+    - $ref: ../components/parameters/managedDiskId-path.yaml
+    - $ref: ../components/parameters/managedDiskIdempotencyKey-header.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          additionalProperties: false
+          required: [controller]
+          properties:
+            controller:
+              type: object
+              additionalProperties: false
+              required: [id, unitNumber]
+              properties:
+                id:
+                  description: Existing disk-capable controller ID. A decimal digit string in the positive int64 range is also accepted.
+                  oneOf:
+                    - type: integer
+                      format: int64
+                      minimum: 1
+                      maximum: 9223372036854775807
+                    - type: string
+                      pattern: '^[0-9]*[1-9][0-9]*$'
+                unitNumber:
+                  description: Free, nonreserved controller unit. A decimal digit string in the nonnegative int32 range is also accepted.
+                  oneOf:
+                    - type: integer
+                      format: int32
+                      minimum: 0
+                      maximum: 2147483647
+                    - type: string
+                      pattern: '^[0-9]+$'
+        example:
+          controller: {id: 1136, unitNumber: 1}
+  responses:
+    '202':
+      description: Attachment accepted or an existing operation returned on exact replay.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskAttachmentResult.yaml
+          example:
+            managedDiskAttachment:
+              id: attachment-a
+              serverId: 42
+              managedDiskId: disk-a
+              storageVolumeId: 901
+              state: attaching
+              controllerId: 1136
+              controllerBus: '0'
+              unitNumber: 1
+              device: vdb
+              operationId: attachment-op-a
+              dateCreated: '2026-11-25T10:01:00Z'
+              lastUpdated: '2026-11-25T10:01:00Z'
+            operation:
+              id: attachment-op-a
+              type: attach
+              state: accepted
+              retryable: false
+              dateCreated: '2026-11-25T10:01:00Z'
+              lastUpdated: '2026-11-25T10:01:00Z'
+    '400':
+      description: Invalid idempotency key or request body.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          examples:
+            invalidIdempotencyKey:
+              value: {success: false, msg: Exactly one valid Idempotency-Key is required, errors: {code: INVALID_IDEMPOTENCY_KEY}}
+            invalidRequest:
+              value: {success: false, msg: Request body is invalid, errors: {code: INVALID_REQUEST}}
+    '401':
+      $ref: ../components/responses/managedDiskUnauthorized.yaml
+    '403':
+      $ref: ../components/responses/managedDiskForbidden.yaml
+    '404':
+      description: The HVM VM or eligible committed disk was not found in the caller's scope.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          example: {success: false, msg: Resource not found, errors: {code: RESOURCE_NOT_FOUND}}
+    '409':
+      description: Reservation conflict. A slot conflict detected later by the worker can instead appear in attachment polling JSON.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          examples:
+            operationInProgress:
+              value: {success: false, msg: Attachment operation is in progress, errors: {code: ATTACHMENT_OPERATION_IN_PROGRESS}}
+            diskAlreadyAttached:
+              value: {success: false, msg: Managed disk is already attached, errors: {code: DISK_ALREADY_ATTACHED}}
+            slotOccupied:
+              value: {success: false, msg: Controller slot is occupied, errors: {code: SLOT_OCCUPIED}}
+            idempotencyKeyReused:
+              value: {success: false, msg: Idempotency key was already used for a different request, errors: {code: IDEMPOTENCY_KEY_REUSED}}
+    '422':
+      description: The controller is invalid or not disk-capable, or the unit is reserved or outside its capacity.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          examples:
+            invalidController:
+              value: {success: false, msg: Controller is invalid, errors: {code: INVALID_CONTROLLER}}
+            invalidUnit:
+              value: {success: false, msg: Controller unit is invalid, errors: {code: INVALID_UNIT}}
+    '503':
+      description: Managed disk attachment is unavailable (`OPERATION_UNAVAILABLE`).
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          example: {success: false, msg: Managed disk attachment is disabled, errors: {code: OPERATION_UNAVAILABLE}}

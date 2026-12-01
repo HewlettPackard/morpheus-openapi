@@ -1,0 +1,12 @@
+name: serverId
+in: path
+description: Positive numeric ID or UUID of the HVM VM ComputeServer, not its hypervisor. Response `serverId` fields use the numeric ID.
+required: true
+schema:
+  oneOf:
+    - type: integer
+      format: int64
+      minimum: 1
+    - type: string
+      format: uuid
+example: 42

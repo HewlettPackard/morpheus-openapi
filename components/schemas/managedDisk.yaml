@@ -1,0 +1,59 @@
+type: object
+required: [id, serverId, datastoreId, state, format, mediaType, virtualSize, createdAt, updatedAt]
+properties:
+  id:
+    type: string
+    description: Opaque managed disk ID, distinct from `storageVolumeId`.
+  serverId:
+    type: integer
+    format: int64
+  datastoreId:
+    type: integer
+    format: int64
+  state:
+    type: string
+    enum: [staging, validating, committed, failed, expired]
+  format:
+    type: string
+    const: qcow2-v1
+  mediaType:
+    type: string
+    const: 'application/vnd.morpheus.disk.qcow2;version=1'
+  virtualSize:
+    type: integer
+    format: int64
+    description: Virtual disk size in bytes; the declared size is returned until a validated size is available.
+  wireSize:
+    type: integer
+    format: int64
+    description: Submitted byte count, when available.
+  committedSize:
+    type: integer
+    format: int64
+    description: Committed artifact byte count, when available.
+  wireSha256:
+    type: string
+    pattern: '^[a-fA-F0-9]{64}$'
+    description: Hex SHA-256 of submitted bytes, when available.
+  logicalSha256:
+    type: string
+    pattern: '^[a-fA-F0-9]{64}$'
+    description: Hex SHA-256 of logical disk data, when available.
+  committedSha256:
+    type: string
+    pattern: '^[a-fA-F0-9]{64}$'
+    description: Hex SHA-256 of the committed artifact, when available; the HTTP `Content-Digest` uses base64 instead.
+  storageVolumeId:
+    type: integer
+    format: int64
+    description: Internal StorageVolume ID, present once a volume is associated.
+  createdAt:
+    type: string
+    format: date-time
+  updatedAt:
+    type: string
+    format: date-time
+  expiresAt:
+    type: string
+    format: date-time
+    description: Staging expiration, when set.

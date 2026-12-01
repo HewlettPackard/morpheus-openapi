@@ -1,0 +1,121 @@
+type: object
+required:
+  - enabled
+  - contractVersion
+  - format
+  - mediaType
+  - acceptedFeatures
+  - normalizationMode
+  - limits
+  - consumerProfiles
+  - sha256
+  - idempotencyRequired
+  - lifecycleStates
+  - operationTypes
+  - headDownload
+  - rangeDownload
+properties:
+  enabled:
+    type: boolean
+    description: Whether managed qcow2 transfer is enabled.
+  contractVersion:
+    type: string
+    const: '1.0'
+  format:
+    type: string
+    const: qcow2-v1
+  mediaType:
+    type: string
+    const: 'application/vnd.morpheus.disk.qcow2;version=1'
+  acceptedFeatures:
+    type: array
+    items:
+      type: string
+    description: Accepted optional qcow2 features. The 9.2.0 release returns an empty list.
+  normalizationMode:
+    type: string
+    const: preserve-submitted-bytes
+  limits:
+    type: object
+    description: Effective appliance configuration; do not assume the example values apply to your appliance.
+    required:
+      - bufferBytes
+      - maxUploadBytes
+      - maxVirtualBytes
+      - maxAllocatedBytes
+      - maxMetadataBytes
+      - maxTemporaryBytes
+      - maxAmplificationRatio
+      - maxConcurrentOperations
+      - operationTimeoutSeconds
+      - stagingTtlSeconds
+      - idempotencyRetentionSeconds
+    properties:
+      bufferBytes:
+        type: integer
+        format: int32
+      maxUploadBytes:
+        type: integer
+        format: int64
+      maxVirtualBytes:
+        type: integer
+        format: int64
+      maxAllocatedBytes:
+        type: integer
+        format: int64
+      maxMetadataBytes:
+        type: integer
+        format: int64
+      maxTemporaryBytes:
+        type: integer
+        format: int64
+      maxAmplificationRatio:
+        type: integer
+        format: int64
+      maxConcurrentOperations:
+        type: integer
+        format: int32
+      operationTimeoutSeconds:
+        type: integer
+        format: int32
+      stagingTtlSeconds:
+        type: integer
+        format: int32
+      idempotencyRetentionSeconds:
+        type: integer
+        format: int32
+  consumerProfiles:
+    type: object
+    description: Optional configured profile metadata, or an empty map. Upload does not accept a profile selector.
+    properties:
+      identity-disk:
+        type: object
+        properties:
+          maxVirtualBytes:
+            type: integer
+            format: int64
+    additionalProperties:
+      type: object
+  sha256:
+    type: boolean
+    const: true
+  idempotencyRequired:
+    type: boolean
+    const: true
+  lifecycleStates:
+    type: array
+    items:
+      type: string
+      enum: [staging, validating, committed, failed, expired]
+  operationTypes:
+    type: array
+    description: Server-reported transfer operation types, not request options.
+    items:
+      type: string
+      enum: [upload, commit, cleanup, download-metadata]
+  headDownload:
+    type: boolean
+    const: false
+  rangeDownload:
+    type: boolean
+    const: false

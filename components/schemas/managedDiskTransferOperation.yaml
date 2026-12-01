@@ -1,0 +1,38 @@
+type: object
+required: [id, type, state, managedDiskId, serverId, createdAt, updatedAt, retryable]
+properties:
+  id:
+    type: string
+    description: Opaque ID for the transfer polling endpoint.
+  type:
+    type: string
+    enum: [upload, commit, cleanup, download-metadata]
+  state:
+    type: string
+    enum: [accepted, running, succeeded, failed, expired]
+  managedDiskId:
+    type: string
+  serverId:
+    type: integer
+    format: int64
+  createdAt:
+    type: string
+    format: date-time
+  updatedAt:
+    type: string
+    format: date-time
+  expiresAt:
+    type: string
+    format: date-time
+  retryable:
+    type: boolean
+    description: Server-reported retryability; `failed` is still terminal for this operation.
+  error:
+    type: object
+    description: Transfer outcome details when an operation error code is set, not an HTTP error envelope.
+    required: [code, message]
+    properties:
+      code:
+        type: string
+      message:
+        type: string

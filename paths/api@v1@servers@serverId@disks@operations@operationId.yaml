@@ -1,0 +1,62 @@
+get:
+  summary: Get Managed Disk Transfer Operation
+  description: |
+    Requires `admin-servers` at `read`, `user`, or `full`. The operation is scoped to the authorized HVM VM and its owning account under normal site, zone, and tenant visibility. At `user` level the caller must have created the VM.
+
+    Poll using `operation.id` from the upload response. Poll with bounded backoff while `accepted` or `running`. `succeeded`, `failed`, and `expired` are terminal. A found failed operation is still HTTP `200`; inspect `operation.error` and `operation.retryable` instead of looking for a top-level `errors.code`. After success, fetch `operation.managedDiskId` and require `committed` before downloading or attaching.
+  operationId: getManagedDiskTransferOperation
+  tags:
+    - Hosts
+  parameters:
+    - $ref: ../components/parameters/managedDiskServerId-path.yaml
+    - $ref: ../components/parameters/managedDiskOperationId-path.yaml
+  responses:
+    '200':
+      description: Current transfer operation, including any deferred failure.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [operation]
+            properties:
+              operation:
+                $ref: ../components/schemas/managedDiskTransferOperation.yaml
+          examples:
+            succeeded:
+              value:
+                operation:
+                  id: transfer-op-a
+                  type: upload
+                  state: succeeded
+                  managedDiskId: disk-a
+                  serverId: 42
+                  createdAt: '2026-11-25T10:00:00Z'
+                  updatedAt: '2026-11-25T10:00:15Z'
+                  expiresAt: '2026-11-26T10:00:00Z'
+                  retryable: false
+            failed:
+              value:
+                operation:
+                  id: transfer-op-a
+                  type: upload
+                  state: failed
+                  managedDiskId: disk-a
+                  serverId: 42
+                  createdAt: '2026-11-25T10:00:00Z'
+                  updatedAt: '2026-11-25T10:00:15Z'
+                  expiresAt: '2026-11-26T10:00:00Z'
+                  retryable: false
+                  error:
+                    code: STORAGE_UNAVAILABLE
+                    message: Managed qcow2 transfer failed (STORAGE_UNAVAILABLE)
+    '401':
+      $ref: ../components/responses/managedDiskUnauthorized.yaml
+    '403':
+      $ref: ../components/responses/managedDiskForbidden.yaml
+    '404':
+      description: The HVM VM or transfer operation was not found in the caller's scope.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          example: {success: false, msg: Resource not found, errors: {code: RESOURCE_NOT_FOUND}}

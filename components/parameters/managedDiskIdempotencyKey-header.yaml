@@ -1,0 +1,11 @@
+name: Idempotency-Key
+in: header
+description: >-
+  Send exactly one nonblank key. Retry a timed-out request with the original actor, owning account, key and unmodified input.
+  Attachment mutations trim leading and trailing whitespace before matching the key; upload does not.
+required: true
+schema:
+  type: string
+  minLength: 1
+  maxLength: 255
+  pattern: '\S'
