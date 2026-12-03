@@ -12,6 +12,16 @@ get:
     - $ref: ../components/parameters/phrase.yaml
     - $ref: ../components/parameters/name.yaml
     - $ref: ../components/parameters/acknowledged.yaml
+    - name: uniqueId
+      in: query
+      description: Filter by alarm `uniqueId`
+      schema:
+        type: string
+    - name: eventKey
+      in: query
+      description: Filter by alarm `eventKey`
+      schema:
+        type: string
   responses:
     '200':
       description: Successful Request
@@ -30,6 +40,82 @@ get:
             Health Alarms Response:
               value:
                 $ref: ../components/examples/alarms.json
+    '4XX':
+      $ref: ../components/responses/4xx.yaml
+    '5XX':
+      $ref: ../components/responses/5xx.yaml
+post:
+  summary: Create a Health Alarm
+  description: |
+    Creates an alarm for the caller's tenant. If an active alarm with the same `uniqueId` and `eventKey`
+    already exists for the tenant, that alarm is returned unchanged and no new alarm is created.
+    Requires `operations-alarms` full access.
+  operationId: createHealthAlarm
+  tags:
+    - Health
+  requestBody:
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            alarm:
+              type: object
+              required:
+                - uniqueId
+                - eventKey
+              properties:
+                uniqueId:
+                  type: string
+                  description: Caller-defined identifier of the alarm source
+                eventKey:
+                  type: string
+                  description: Caller-defined event identifier
+                category:
+                  type: string
+                name:
+                  type: string
+                status:
+                  type: string
+                  description: Alarm severity, e.g. `warning` or `error`
+                statusMessage:
+                  type: string
+                resourceName:
+                  type: string
+                refType:
+                  type: string
+                  description: Type of the related object, e.g. `ComputeServer`
+                refId:
+                  type: integer
+                  format: int64
+                  description: ID of the related object
+        example:
+          alarm:
+            uniqueId: svt-fed01-vm-0042
+            eventKey: vm.datastore.latency
+            category: simplivity.alarm
+            name: High datastore latency
+            status: warning
+            statusMessage: Latency above threshold for 5 minutes
+            resourceName: app-vm-0042
+            refType: ComputeServer
+            refId: 1042
+  responses:
+    '200':
+      description: Successful Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              alarm:
+                $ref: ../components/schemas/alarm.yaml
+          examples:
+            Health Alarm Response:
+              value:
+                $ref: ../components/examples/alarm.json
     '4XX':
       $ref: ../components/responses/4xx.yaml
     '5XX':

@@ -1,0 +1,48 @@
+put:
+  summary: Clear Health Alarms
+  description: |
+    Clears active alarms for the caller's tenant, either by `alarm.uniqueId` and `alarm.eventKey`
+    or by a list of `ids`. Alarms that are not active or belong to another tenant are ignored,
+    and the request still succeeds. Requires `operations-alarms` full access.
+  operationId: clearHealthAlarms
+  tags:
+    - Health
+  requestBody:
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            alarm:
+              type: object
+              properties:
+                uniqueId:
+                  type: string
+                eventKey:
+                  type: string
+            ids:
+              type: array
+              description: Alarm IDs to clear. When provided, `alarm` is ignored.
+              items:
+                type: integer
+                format: int64
+        examples:
+          Clear by keys:
+            value:
+              alarm:
+                uniqueId: svt-fed01-vm-0042
+                eventKey: vm.datastore.latency
+          Clear by IDs:
+            value:
+              ids: [1, 2]
+  responses:
+    '200':
+      description: Successful Request
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/200-success.yaml
+    '4XX':
+      $ref: ../components/responses/4xx.yaml
+    '5XX':
+      $ref: ../components/responses/5xx.yaml

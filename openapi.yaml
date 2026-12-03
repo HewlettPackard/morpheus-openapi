@@ -516,6 +516,8 @@ paths:
     $ref: paths/api@health@alarms.yaml
   /api/health/alarms/acknowledge:
     $ref: paths/api@health@alarms@acknowledge.yaml
+  /api/health/alarms/clear:
+    $ref: paths/api@health@alarms@clear.yaml
   /api/health/alarms/{id}:
     $ref: paths/api@health@alarms@id.yaml
   /api/health/alarms/{id}/acknowledge:

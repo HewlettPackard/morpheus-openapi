@@ -1,9 +1,27 @@
 {
     "alarm": {
       "id": 1,
-      "name": "foobar",
+      "account": {
+        "id": 1
+      },
+      "category": "simplivity.alarm",
+      "notificationType": "alarm",
+      "name": "High datastore latency",
+      "uniqueId": "svt-fed01-vm-0042",
+      "eventKey": "vm.datastore.latency",
+      "startDate": "2019-11-17T05:59:20+00:00",
+      "endDate": null,
+      "status": "warning",
+      "statusMessage": "Latency above threshold for 5 minutes",
+      "active": true,
+      "acknowledged": false,
+      "acknowledgedDate": null,
+      "acknowledgedByUser": null,
+      "resourceName": "app-vm-0042",
+      "refStatus": "warning",
+      "refType": "ComputeServer",
+      "refId": 1042,
       "dateCreated": "2019-11-17T05:59:20+00:00",
       "lastUpdated": "2019-11-17T05:59:20+00:00"
     }
   }
-  

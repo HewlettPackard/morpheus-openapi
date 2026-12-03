@@ -3,6 +3,8 @@
         {
             "id": 1,
             "name": "foobar",
+            "uniqueId": "svt-fed01-vm-0042",
+            "eventKey": "vm.datastore.latency",
             "dateCreated": "2019-11-17T05:59:20+00:00",
             "lastUpdated": "2019-11-17T05:59:20+00:00"
         }
