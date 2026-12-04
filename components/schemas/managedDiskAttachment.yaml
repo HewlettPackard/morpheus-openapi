@@ -1,0 +1,37 @@
+type: object
+required: [id, serverId, managedDiskId, storageVolumeId, state, controllerId, controllerBus, unitNumber, device, operationId, dateCreated, lastUpdated]
+properties:
+  id:
+    type: string
+    description: Opaque attachment ID; use this as `attachment.id` when replacing the disk.
+  serverId:
+    type: integer
+    format: int64
+  managedDiskId:
+    type: string
+    description: Disk named by the attachment record. During replacement it still names the previous disk until replacement succeeds.
+  storageVolumeId:
+    type: integer
+    format: int64
+  state:
+    type: string
+    enum: [attaching, attached, replacing, rolling_back, reconciliation_required, failed]
+  controllerId:
+    type: integer
+    format: int64
+  controllerBus:
+    type: string
+  unitNumber:
+    type: integer
+    format: int32
+  device:
+    type: string
+  operationId:
+    type: string
+    description: ID of the attachment operation returned alongside this record.
+  dateCreated:
+    type: string
+    format: date-time
+  lastUpdated:
+    type: string
+    format: date-time

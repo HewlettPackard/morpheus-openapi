@@ -1,0 +1,7 @@
+name: operationId
+in: path
+description: Opaque `operation.id` from the corresponding mutation. Transfer and attachment operation IDs are not interchangeable.
+required: true
+schema:
+  type: string
+  minLength: 1

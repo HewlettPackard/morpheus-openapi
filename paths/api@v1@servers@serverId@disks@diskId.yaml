@@ -1,0 +1,55 @@
+get:
+  summary: Get Managed Disk Metadata
+  description: |
+    Requires `admin-servers` at `read`, `user`, or `full`. The disk is scoped to the authorized HVM VM and its owning account under normal site, zone, and tenant visibility. At `user` level the caller must have created the VM.
+
+    After a transfer succeeds, fetch the disk by `managedDiskId` from the transfer operation. Require `state: committed` before downloading the content or requesting attachment. Metadata digests are hex; the HTTP `Content-Digest` uses base64.
+  operationId: getManagedDisk
+  tags:
+    - Hosts
+  parameters:
+    - $ref: ../components/parameters/managedDiskServerId-path.yaml
+    - $ref: ../components/parameters/managedDiskId-path.yaml
+  responses:
+    '200':
+      description: Managed disk metadata.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [managedDisk]
+            properties:
+              managedDisk:
+                $ref: ../components/schemas/managedDisk.yaml
+          example:
+            managedDisk:
+              id: disk-a
+              serverId: 42
+              datastoreId: 17
+              state: committed
+              format: qcow2-v1
+              mediaType: 'application/vnd.morpheus.disk.qcow2;version=1'
+              virtualSize: 33554432
+              wireSize: 196616
+              committedSize: 196616
+              wireSha256: 999458bd5821e2550770cb5df65787ef54cc0b1590005bf99b4d2ecf21bf11c8
+              logicalSha256: 83ee47245398adee79bd9c0a8bc57b821e92aba10f5f9ade8a5d1fae4d8c4302
+              committedSha256: 999458bd5821e2550770cb5df65787ef54cc0b1590005bf99b4d2ecf21bf11c8
+              storageVolumeId: 901
+              createdAt: '2026-11-25T10:00:00Z'
+              updatedAt: '2026-11-25T10:00:15Z'
+    '401':
+      $ref: ../components/responses/managedDiskUnauthorized.yaml
+    '403':
+      $ref: ../components/responses/managedDiskForbidden.yaml
+    '404':
+      description: The HVM VM was not found or is out of scope (`RESOURCE_NOT_FOUND`), or the disk was not found in that scope (`DISK_NOT_FOUND`).
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          examples:
+            serverNotFound:
+              value: {success: false, msg: Resource not found, errors: {code: RESOURCE_NOT_FOUND}}
+            diskNotFound:
+              value: {success: false, msg: Resource not found, errors: {code: DISK_NOT_FOUND}}

@@ -1,0 +1,8 @@
+name: replacementDiskId
+in: path
+description: Opaque ID of the new committed, unattached managed disk, not a StorageVolume or attachment ID.
+required: true
+schema:
+  type: string
+  minLength: 1
+example: disk-b

@@ -1,0 +1,15 @@
+type: object
+required: [success, msg, errors]
+properties:
+  success:
+    type: boolean
+    const: false
+  msg:
+    type: string
+  errors:
+    type: object
+    required: [code]
+    properties:
+      code:
+        type: string
+        description: Managed disk error code. Provider or staging failures may add codes beyond the examples.

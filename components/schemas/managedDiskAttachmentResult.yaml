@@ -1,0 +1,8 @@
+type: object
+required: [managedDiskAttachment, operation]
+additionalProperties: false
+properties:
+  managedDiskAttachment:
+    $ref: managedDiskAttachment.yaml
+  operation:
+    $ref: managedDiskAttachmentOperation.yaml

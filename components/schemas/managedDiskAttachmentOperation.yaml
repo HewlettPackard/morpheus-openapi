@@ -1,0 +1,27 @@
+type: object
+required: [id, type, state, retryable, dateCreated, lastUpdated]
+properties:
+  id:
+    type: string
+    description: Opaque ID for the attachment polling endpoint.
+  type:
+    type: string
+    enum: [attach, replace]
+  state:
+    type: string
+    enum: [accepted, running, succeeded, failed, reconciliation_required]
+  retryable:
+    type: boolean
+    description: In `reconciliation_required`, whether background reconciliation may still retry.
+  errorCode:
+    type: string
+    description: Present when an operation error code is set, including during retries or reconciliation.
+  errorMessage:
+    type: string
+    description: Operation outcome message, emitted alongside `errorCode`.
+  dateCreated:
+    type: string
+    format: date-time
+  lastUpdated:
+    type: string
+    format: date-time

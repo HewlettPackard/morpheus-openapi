@@ -1,0 +1,106 @@
+post:
+  summary: Replace a Managed Disk Attachment
+  description: |
+    Requires `admin-servers` at `full` and full access to the HVM VM under normal site, zone, and tenant visibility. The replacement disk and attachment are scoped to that VM and its owning account.
+
+    Use `replacementDiskId` for a new committed, unattached disk with a matching volume on a `libvirt-dir` datastore for this exact VM. Use `attachment.id` for the existing attachment, not the old disk or volume ID. The VM must be off or shut off for replacement. Replacement keeps the same controller slot and preserves the previous committed disk after success. No implicit power operation is performed.
+
+    HTTP `202` is a reservation, not completion. The worker checks power and topology; failures such as `REPLACE_REQUIRES_POWER_OFF` or `ATTACHMENT_MISMATCH` appear when polling the attachment endpoint with `operation.id`, not as synchronous `409` responses. On timeout, retry with the original actor, owning account, key and unmodified input; exact replays return `202` without a replay flag.
+  operationId: replaceManagedDiskAttachment
+  tags:
+    - Hosts
+  parameters:
+    - $ref: ../components/parameters/managedDiskServerId-path.yaml
+    - $ref: ../components/parameters/managedDiskReplacementId-path.yaml
+    - $ref: ../components/parameters/managedDiskIdempotencyKey-header.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          additionalProperties: false
+          required: [attachment]
+          properties:
+            attachment:
+              type: object
+              additionalProperties: false
+              required: [id]
+              properties:
+                id:
+                  type: string
+                  minLength: 1
+                  pattern: '\S'
+                  description: Opaque `managedDiskAttachment.id` of the existing attachment.
+        example:
+          attachment: {id: attachment-a}
+  responses:
+    '202':
+      description: Replacement accepted or an existing operation returned on exact replay. The attachment still names the previous disk before a new replacement has succeeded.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskAttachmentResult.yaml
+          example:
+            managedDiskAttachment:
+              id: attachment-a
+              serverId: 42
+              managedDiskId: disk-a
+              storageVolumeId: 901
+              state: replacing
+              controllerId: 1136
+              controllerBus: '0'
+              unitNumber: 1
+              device: vdb
+              operationId: attachment-op-b
+              dateCreated: '2026-11-25T10:01:00Z'
+              lastUpdated: '2026-11-25T10:02:00Z'
+            operation:
+              id: attachment-op-b
+              type: replace
+              state: accepted
+              retryable: false
+              dateCreated: '2026-11-25T10:02:00Z'
+              lastUpdated: '2026-11-25T10:02:00Z'
+    '400':
+      description: Invalid idempotency key or request body.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          examples:
+            invalidIdempotencyKey:
+              value: {success: false, msg: Exactly one valid Idempotency-Key is required, errors: {code: INVALID_IDEMPOTENCY_KEY}}
+            invalidRequest:
+              value: {success: false, msg: Request body is invalid, errors: {code: INVALID_REQUEST}}
+    '401':
+      $ref: ../components/responses/managedDiskUnauthorized.yaml
+    '403':
+      $ref: ../components/responses/managedDiskForbidden.yaml
+    '404':
+      description: The HVM VM, attachment, or eligible committed replacement disk was not found in the caller's scope.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          example: {success: false, msg: Resource not found, errors: {code: RESOURCE_NOT_FOUND}}
+    '409':
+      description: Reservation conflict. Worker power-state and topology failures are reported in attachment polling JSON instead.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          examples:
+            operationInProgress:
+              value: {success: false, msg: Attachment operation is in progress, errors: {code: ATTACHMENT_OPERATION_IN_PROGRESS}}
+            diskAlreadyAttached:
+              value: {success: false, msg: Replacement disk is already attached, errors: {code: DISK_ALREADY_ATTACHED}}
+            idempotencyKeyReused:
+              value: {success: false, msg: Idempotency key was already used for a different request, errors: {code: IDEMPOTENCY_KEY_REUSED}}
+    '503':
+      description: Managed disk attachment is unavailable (`OPERATION_UNAVAILABLE`).
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          example: {success: false, msg: Managed disk attachment is disabled, errors: {code: OPERATION_UNAVAILABLE}}

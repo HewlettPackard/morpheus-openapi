@@ -261,6 +261,10 @@ paths:
     $ref: paths/api@library@cluster-layouts@id.yaml
   /api/library/cluster-layouts/{id}/clone:
     $ref: paths/api@library@cluster-layouts@id@clone.yaml
+  /api/library/cluster-layouts/{id}/packages:
+    $ref: paths/api@library@cluster-layouts@id@packages.yaml
+  /api/library/cluster-layouts/{layoutId}/packages/{id}/config:
+    $ref: paths/api@library@cluster-layouts@id@packages@id@config.yaml
   /api/library/cluster-packages:
     $ref: paths/api@library@cluster-packages.yaml
   /api/library/cluster-packages/{id}:
@@ -289,6 +293,12 @@ paths:
     $ref: paths/api@clusters@id@configure-autoscaler.yaml
   /api/clusters/{clusterId}/apply-template:
     $ref: paths/api@clusters@id@apply-template.yaml
+  /api/clusters/{clusterId}/apply-package:
+    $ref: paths/api@clusters@id@apply-package.yaml
+  /api/clusters/{clusterId}/packages:
+    $ref: paths/api@clusters@id@packages.yaml
+  /api/clusters/{clusterId}/packages/{id}/config:
+    $ref: paths/api@clusters@id@packages@id@config.yaml
   /api/clusters/{clusterId}/available-nics:
     $ref: paths/api@clusters@id@available-nics.yaml
   /api/clusters/{clusterId}/containers:
@@ -669,6 +679,8 @@ paths:
     $ref: paths/api@instances@id@validate-apply.yaml
   /api/instances/{id}/workflow:
     $ref: paths/api@instances@id@workflow.yaml
+  /api/instances/bulk-move:
+    $ref: paths/api@instances@bulk-move.yaml
   /api/instances/remove-from-control:
     $ref: paths/api@instances@remove-from-control.yaml
   /api/instances/service-plans:
@@ -721,6 +733,24 @@ paths:
     $ref: paths/api@key-pairs@generate.yaml
   /api/key-pairs/{id}:
     $ref: paths/api@key-pairs@id.yaml
+  /api/key-providers:
+    $ref: paths/api@key-providers.yaml
+  /api/key-providers/{id}:
+    $ref: paths/api@key-providers@id.yaml
+  /api/key-providers/{id}/dependents:
+    $ref: paths/api@key-providers@id@dependents.yaml
+  /api/key-providers/{id}/export:
+    $ref: paths/api@key-providers@id@export.yaml
+  /api/key-providers/{id}/promote:
+    $ref: paths/api@key-providers@id@promote.yaml
+  /api/key-providers/{id}/rotate:
+    $ref: paths/api@key-providers@id@rotate.yaml
+  /api/key-providers/{id}/versions/{keyVersion}:
+    $ref: paths/api@key-providers@id@versions@id.yaml
+  /api/key-providers/{id}/versions/discard-pending:
+    $ref: paths/api@key-providers@id@versions@discard-pending.yaml
+  /api/key-providers/import:
+    $ref: paths/api@key-providers@import.yaml
 
   /api/library/container-scripts:
     $ref: paths/api@library@container-scripts.yaml
@@ -1160,6 +1190,8 @@ paths:
     $ref: paths/api@servers@id@leave-maintenance.yaml
   /api/servers/{id}/placement:
     $ref: paths/api@servers@id@placement.yaml
+  /api/servers/bulk-move:
+    $ref: paths/api@servers@bulk-move.yaml
   /api/servers/change-cloud:
     $ref: paths/api@servers@change-cloud.yaml
   /api/servers/{id}/devices:
@@ -1174,6 +1206,24 @@ paths:
     $ref: paths/api@servers@id@volumes@id@attach.yaml
   /api/servers/{id}/volumes/{volumeId}/detach:
     $ref: paths/api@servers@id@volumes@id@detach.yaml
+  /api/v1/servers/{serverId}/disks:
+    $ref: paths/api@v1@servers@serverId@disks.yaml
+  /api/v1/servers/{serverId}/disks/capabilities:
+    $ref: paths/api@v1@servers@serverId@disks@capabilities.yaml
+  /api/v1/servers/{serverId}/disks/uploads:
+    $ref: paths/api@v1@servers@serverId@disks@uploads.yaml
+  /api/v1/servers/{serverId}/disks/operations/{operationId}:
+    $ref: paths/api@v1@servers@serverId@disks@operations@operationId.yaml
+  /api/v1/servers/{serverId}/disks/attachment-operations/{operationId}:
+    $ref: paths/api@v1@servers@serverId@disks@attachment-operations@operationId.yaml
+  /api/v1/servers/{serverId}/disks/{diskId}:
+    $ref: paths/api@v1@servers@serverId@disks@diskId.yaml
+  /api/v1/servers/{serverId}/disks/{diskId}/content:
+    $ref: paths/api@v1@servers@serverId@disks@diskId@content.yaml
+  /api/v1/servers/{serverId}/disks/{diskId}/attachments:
+    $ref: paths/api@v1@servers@serverId@disks@diskId@attachments.yaml
+  /api/v1/servers/{serverId}/disks/{replacementDiskId}/attachment-replacements:
+    $ref: paths/api@v1@servers@serverId@disks@replacementDiskId@attachment-replacements.yaml
   /api/catalog/cart:
     $ref: paths/api@catalog@cart.yaml
   /api/catalog/cart/items:

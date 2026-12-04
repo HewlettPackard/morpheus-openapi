@@ -1,0 +1,5 @@
+name: X-Correlation-ID
+in: header
+description: Optional client correlation ID for upload audit events or download stream-failure audit events.
+schema:
+  type: string

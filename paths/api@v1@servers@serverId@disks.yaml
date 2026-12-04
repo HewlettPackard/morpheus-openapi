@@ -1,0 +1,45 @@
+get:
+  summary: List Managed Disks
+  description: |
+    Requires `admin-servers` at `read`, `user`, or `full`. Results are scoped to the authorized HVM VM and its owning account under normal site, zone, and tenant visibility. At `user` level the caller must have created the VM.
+
+    Results are ordered by internal ID ascending. `max` defaults to 25 and is clamped to 1–100; `offset` defaults to 0 and is floored at 0. `meta` reports the page `size`, total matching `total`, and effective `max` and `offset`.
+  operationId: listManagedDisks
+  tags:
+    - Hosts
+  parameters:
+    - $ref: ../components/parameters/managedDiskServerId-path.yaml
+    - $ref: ../components/parameters/max.yaml
+    - $ref: ../components/parameters/offset.yaml
+  responses:
+    '200':
+      description: Managed disks and page metadata.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [disks, meta]
+            properties:
+              disks:
+                type: array
+                items:
+                  $ref: ../components/schemas/managedDisk.yaml
+              meta:
+                type: object
+                required: [size, total, max, offset]
+            allOf:
+              - $ref: ../components/schemas/meta.yaml
+          example:
+            disks: []
+            meta: {size: 0, total: 0, max: 25, offset: 0}
+    '401':
+      $ref: ../components/responses/managedDiskUnauthorized.yaml
+    '403':
+      $ref: ../components/responses/managedDiskForbidden.yaml
+    '404':
+      description: The HVM VM was not found or is outside the caller's scope.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/managedDiskError.yaml
+          example: {success: false, msg: Resource not found, errors: {code: RESOURCE_NOT_FOUND}}
