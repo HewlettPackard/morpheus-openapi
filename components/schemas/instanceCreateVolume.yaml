@@ -73,17 +73,20 @@ properties:
   encrypted:
     type: boolean
     description: |-
-      Encrypt the volume with the cluster's active key provider. Supported on HVM clusters only. It must be a JSON
+      Encrypt the volume with the cluster's active key provider. The key provider is the one scoped to the target
+      cluster; it cannot be chosen per request. Supported on HVM clusters only. It must be a JSON
       boolean: any other type, including the string `"true"`, is refused with HTTP 400.
 
       Encryption is fixed when a volume is created. On a new volume this requests encryption. On an existing volume
       it must match the volume's current state or be left out; a request that would turn encryption on or off is
       refused with HTTP 422 and the reason `state_immutable`.
 
-      A new encrypted volume needs an active key provider scoped to the cluster that the caller is allowed to
-      select, a datastore that supports encrypted volumes, a qcow2 storage type, and it cannot be a shared
-      (multi-attach) volume or part of a linked clone. A request that breaks one of these rules is refused with
-      HTTP 422 and a `reason`, one of `no_active_provider`, `provider_not_active`, `provider_not_selectable`,
-      `datastore_not_capable`, `storage_type_unsupported`, `secure_datastore_required`, `multi_attach_unsupported`,
-      `linked_clone_unsupported` or `state_immutable`. The `errors` object is keyed by the failing field, for
-      example `volumes[0].encrypted`.
+      A new encrypted volume needs a provisioning type that supports encrypted volumes, an active key provider scoped
+      to the cluster that the caller is allowed to select, and a datastore that supports encrypted volumes (see
+      `encryptionCapable` on the datastore). It cannot be a shared (multi-attach) volume or part of a linked clone.
+      When the datastore is selected automatically, the cluster must have at least one capable datastore. A request
+      that breaks one of these rules is refused with HTTP 422 and a `reason`, one of `no_active_provider`,
+      `provider_not_active`, `provider_not_selectable`, `datastore_not_capable`, `secure_datastore_required`,
+      `multi_attach_unsupported`, `linked_clone_unsupported` or `state_immutable`. A provisioning type without
+      encrypted-volume support is reported as `datastore_not_capable`. The `errors` object is keyed by the failing
+      field, for example `volumes[0].encrypted`.
