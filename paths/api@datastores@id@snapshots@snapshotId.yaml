@@ -1,0 +1,36 @@
+delete:
+  summary: "PROPOSED: Delete a datastore snapshot (not available)"
+  description: |
+    PROPOSED / not available. This is a review candidate, not an implemented
+    public API. Snapshot identity, authorization, idempotency, asynchronous
+    behavior and error semantics require design review. The response code and
+    body are illustrative proposals.
+  operationId: deleteDatastoreSnapshot
+  tags:
+    - Datastores
+  parameters:
+    - name: dataStoreId
+      in: path
+      required: true
+      description: Proposed Morpheus datastore ID; identifier semantics require review.
+      schema:
+        type: integer
+        format: int64
+    - name: snapshotId
+      in: path
+      required: true
+      description: Proposed snapshot ID; identifier semantics require review.
+      schema:
+        type: integer
+        format: int64
+  responses:
+    '200':
+      description: Proposed response; completion semantics require review.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/200-success.yaml
+    '4XX':
+      $ref: ../components/responses/4xx.yaml
+    '5XX':
+      $ref: ../components/responses/5xx.yaml

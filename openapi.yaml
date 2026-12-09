@@ -4,7 +4,7 @@ info:
   description: |-
     Morpheus is a powerful cloud management tool that provides provisioning, monitoring, logging, backups, and application deployment strategies.
 
-    This document describes the Morpheus API protocol and the available endpoints. Sections are organized in the same manner as they appear in the Morpheus UI.
+    This document describes the Morpheus API protocol and available endpoints. Operations explicitly marked PROPOSED are draft designs, not available APIs. Sections are organized in the same manner as they appear in the Morpheus UI.
   version: 9.3.0
   termsOfService: https://morpheusdata.com/terms-and-conditions/
   contact:
@@ -469,6 +469,18 @@ paths:
     $ref: paths/api@datastores.yaml
   /api/data-stores/{id}:
     $ref: paths/api@datastores@id.yaml
+  /api/data-stores/{dataStoreId}/snapshots:
+    $ref: paths/api@datastores@id@snapshots.yaml
+  /api/data-stores/{dataStoreId}/snapshot:
+    $ref: paths/api@datastores@id@snapshot.yaml
+  /api/data-stores/{dataStoreId}/snapshots/{snapshotId}:
+    $ref: paths/api@datastores@id@snapshots@snapshotId.yaml
+  /api/data-stores/{dataStoreId}/snapshots/{snapshotId}/vms:
+    $ref: paths/api@datastores@id@snapshots@snapshotId@vms.yaml
+  /api/data-stores/{dataStoreId}/recoveries:
+    $ref: paths/api@datastores@id@recoveries.yaml
+  /api/data-stores/{dataStoreId}/recoveries/{recoveryId}:
+    $ref: paths/api@datastores@id@recoveries@recoveryId.yaml
   /api/deployments:
     $ref: paths/api@deployments.yaml
   /api/deployments/{deploymentId}:

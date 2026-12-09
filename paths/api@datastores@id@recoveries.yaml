@@ -1,0 +1,55 @@
+post:
+  summary: "PROPOSED: Start datastore snapshot VM recovery (not available)"
+  description: |
+    PROPOSED / not available. This is a review candidate, not an implemented
+    public API. Provider-backed VM recovery is not implemented. VM selection,
+    recovery isolation and destination, authorization, idempotency, validation,
+    asynchronous status, partial results and error semantics require design
+    review. The request, response code and fields are illustrative proposals.
+    Process IDs are a candidate link to the existing GET /api/processes/{id},
+    not an implemented recovery integration.
+  operationId: createDatastoreRecovery
+  tags:
+    - Datastores
+  parameters:
+    - name: dataStoreId
+      in: path
+      required: true
+      description: Proposed Morpheus datastore ID; identifier semantics require review.
+      schema:
+        type: integer
+        format: int64
+  requestBody:
+    description: Proposed recovery selection; field requirements and empty selection semantics require review.
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            recovery:
+              type: object
+              properties:
+                snapshotId:
+                  type: integer
+                  format: int64
+                  description: Proposed snapshot identifier; type and scope require review.
+                vmIds:
+                  type: array
+                  description: Proposed catalog VM identifiers; type and selection semantics require review.
+                  items:
+                    type: integer
+                    format: int64
+  responses:
+    '202':
+      description: Proposed acceptance response, not a guarantee of completion.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              recovery:
+                $ref: ../components/schemas/datastoreRecoveryProposal.yaml
+    '4XX':
+      $ref: ../components/responses/4xx.yaml
+    '5XX':
+      $ref: ../components/responses/5xx.yaml

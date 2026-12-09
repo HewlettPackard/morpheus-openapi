@@ -1,0 +1,48 @@
+get:
+  summary: "PROPOSED: List VMs in a datastore snapshot (not available)"
+  description: |
+    PROPOSED / not available. This is a review candidate, not an implemented
+    public API. A provider-backed VM catalog is not implemented. VM identity,
+    catalog availability and completeness, authorization and paging require
+    design review. The response code and fields are illustrative proposals.
+  operationId: listDatastoreSnapshotVms
+  tags:
+    - Datastores
+  parameters:
+    - name: dataStoreId
+      in: path
+      required: true
+      description: Proposed Morpheus datastore ID; identifier semantics require review.
+      schema:
+        type: integer
+        format: int64
+    - name: snapshotId
+      in: path
+      required: true
+      description: Proposed snapshot ID; identifier semantics require review.
+      schema:
+        type: integer
+        format: int64
+  responses:
+    '200':
+      description: Proposed VM catalog; completeness semantics require review.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              vms:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      format: int64
+                      description: Proposed VM identifier; its type and scope require review.
+                    name:
+                      type: string
+    '4XX':
+      $ref: ../components/responses/4xx.yaml
+    '5XX':
+      $ref: ../components/responses/5xx.yaml

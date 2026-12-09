@@ -1,0 +1,40 @@
+get:
+  summary: "PROPOSED: Get a datastore recovery (not available)"
+  description: |
+    PROPOSED / not available. This is a review candidate, not an implemented
+    public API. Provider-backed recovery is not implemented. Authorization,
+    recovery identity, asynchronous status, process linkage, failure details,
+    per-VM and partial results, retention and error semantics require design
+    review. The response code and fields are illustrative proposals.
+  operationId: getDatastoreRecovery
+  tags:
+    - Datastores
+  parameters:
+    - name: dataStoreId
+      in: path
+      required: true
+      description: Proposed Morpheus datastore ID; identifier semantics require review.
+      schema:
+        type: integer
+        format: int64
+    - name: recoveryId
+      in: path
+      required: true
+      description: Proposed recovery ID; identifier semantics require review.
+      schema:
+        type: integer
+        format: int64
+  responses:
+    '200':
+      description: Proposed recovery status and outcomes; semantics require review.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              recovery:
+                $ref: ../components/schemas/datastoreRecoveryProposal.yaml
+    '4XX':
+      $ref: ../components/responses/4xx.yaml
+    '5XX':
+      $ref: ../components/responses/5xx.yaml

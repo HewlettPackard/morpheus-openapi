@@ -1,0 +1,54 @@
+put:
+  summary: "PROPOSED: Create a datastore snapshot (not available)"
+  description: |
+    PROPOSED / not available. This is a review candidate, not an implemented
+    public API. The singular path and process IDs follow instance snapshot
+    conventions, but provider support, authorization, idempotency, request
+    validation, asynchronous behavior and response semantics require review.
+    Process IDs would refer to the existing GET /api/processes/{id} endpoint;
+    this linkage is not yet implemented for datastore snapshots.
+  operationId: snapshotDatastore
+  tags:
+    - Datastores
+  parameters:
+    - name: dataStoreId
+      in: path
+      required: true
+      description: Proposed Morpheus datastore ID; identifier semantics require review.
+      schema:
+        type: integer
+        format: int64
+  requestBody:
+    description: Proposed request shape and optionality require review.
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            snapshot:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+  responses:
+    '200':
+      description: Proposed acceptance response, not a guarantee of completion.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              processIds:
+                type: array
+                description: Proposed process IDs; availability and cardinality require review.
+                items:
+                  type: integer
+                  format: int64
+    '4XX':
+      $ref: ../components/responses/4xx.yaml
+    '5XX':
+      $ref: ../components/responses/5xx.yaml

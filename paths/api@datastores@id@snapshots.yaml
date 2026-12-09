@@ -1,0 +1,64 @@
+parameters:
+  - name: dataStoreId
+    in: path
+    required: true
+    description: Proposed Morpheus datastore ID; identifier semantics require review.
+    schema:
+      type: integer
+      format: int64
+get:
+  summary: "PROPOSED: List datastore snapshots (not available)"
+  description: |
+    PROPOSED / not available. This is a review candidate, not an implemented
+    public API. Snapshot identity, provider support, authorization and paging
+    (including whether the list is complete) require design review.
+    The response code and fields are illustrative proposals.
+  operationId: listDatastoreSnapshots
+  tags:
+    - Datastores
+  responses:
+    '200':
+      description: Proposed snapshot list; response semantics require review.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              snapshots:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      format: int64
+                    name:
+                      type: string
+                    status:
+                      type: string
+                      description: Proposed status; values and meaning require review.
+    '4XX':
+      $ref: ../components/responses/4xx.yaml
+    '5XX':
+      $ref: ../components/responses/5xx.yaml
+delete:
+  summary: "PROPOSED: Delete all datastore snapshots (not available)"
+  description: |
+    PROPOSED / not available. This is a review candidate, not an implemented
+    public API. Scope of "all", authorization, idempotency, asynchronous
+    behavior, partial failure and error semantics require design review.
+    The response code and body are illustrative proposals.
+  operationId: deleteAllDatastoreSnapshots
+  tags:
+    - Datastores
+  responses:
+    '200':
+      description: Proposed response; completion semantics require review.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/200-success.yaml
+    '4XX':
+      $ref: ../components/responses/4xx.yaml
+    '5XX':
+      $ref: ../components/responses/5xx.yaml
