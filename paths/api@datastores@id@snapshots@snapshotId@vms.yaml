@@ -1,0 +1,95 @@
+get:
+  summary: List VMs in a datastore snapshot
+  description: |
+    Returns the Core-managed catalog of VMs recorded at the time of the
+    specified datastore snapshot, including VMs since deleted. VM IDs are opaque
+    identifiers scoped to that snapshot and are used to select VMs for recovery.
+    The caller must be authorized to view the datastore, snapshot and catalog.
+    A snapshot belonging to another datastore is not found in this scope.
+    Results use offset pagination; `max` defaults to 25 and `offset` to 0.
+  operationId: listDatastoreSnapshotVms
+  tags:
+    - Datastores
+  parameters:
+    - name: dataStoreId
+      in: path
+      required: true
+      description: Morpheus datastore ID.
+      schema:
+        type: integer
+        format: int64
+    - name: snapshotId
+      in: path
+      required: true
+      description: Datastore-scoped snapshot ID.
+      schema:
+        type: integer
+        format: int64
+    - name: max
+      in: query
+      description: Maximum number of VMs to return.
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+        default: 25
+    - name: offset
+      in: query
+      description: Number of VMs to skip.
+      schema:
+        type: integer
+        format: int64
+        minimum: 0
+        default: 0
+  responses:
+    '200':
+      description: VM catalog for the snapshot.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [vms, meta]
+            properties:
+              vms:
+                type: array
+                items:
+                  type: object
+                  required: [id, name]
+                  properties:
+                    id:
+                      type: string
+                      description: Opaque snapshot-scoped VM identifier.
+                    name:
+                      type: string
+              meta:
+                type: object
+                required: [offset, max, size, total]
+                properties:
+                  offset:
+                    type: integer
+                    format: int64
+                  max:
+                    type: integer
+                    format: int64
+                  size:
+                    type: integer
+                    format: int64
+                  total:
+                    type: integer
+                    format: int64
+    '400':
+      description: Invalid pagination parameters.
+      $ref: ../components/responses/4xx.yaml
+    '403':
+      description: The caller is not authorized to view the VM catalog.
+      $ref: ../components/responses/4xx.yaml
+    '404':
+      description: Datastore or snapshot not found in the caller's scope.
+      $ref: ../components/responses/4xx.yaml
+    '409':
+      description: The snapshot or its VM catalog is not ready.
+      $ref: ../components/responses/4xx.yaml
+    '4XX':
+      $ref: ../components/responses/4xx.yaml
+    '5XX':
+      $ref: ../components/responses/5xx.yaml
