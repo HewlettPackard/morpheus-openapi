@@ -1,12 +1,12 @@
 put:
-  summary: "PROPOSED: Create a datastore snapshot (not available)"
+  summary: Create a datastore snapshot
   description: |
-    PROPOSED / not available. This is a review candidate, not an implemented
-    public API. The singular path and process IDs follow instance snapshot
-    conventions, but provider support, authorization, idempotency, request
-    validation, asynchronous behavior and response semantics require review.
-    Process IDs would refer to the existing GET /api/processes/{id} endpoint;
-    this linkage is not yet implemented for datastore snapshots.
+    Starts a datastore-scoped snapshot. The caller must be authorized to create
+    snapshots on the datastore. This operation is asynchronous; use each process
+    ID with GET /api/processes/{id} to track completion or failure. The snapshot
+    ID is not returned on acceptance; list datastore snapshots after completion.
+    Repeating the request can create another snapshot; check the process and
+    snapshot list before retrying after an uncertain response.
   operationId: snapshotDatastore
   tags:
     - Datastores
@@ -14,12 +14,12 @@ put:
     - name: dataStoreId
       in: path
       required: true
-      description: Proposed Morpheus datastore ID; identifier semantics require review.
+      description: Morpheus datastore ID.
       schema:
         type: integer
         format: int64
   requestBody:
-    description: Proposed request shape and optionality require review.
+    description: Snapshot details. If no name is supplied, the server generates one.
     content:
       application/json:
         schema:
@@ -30,24 +30,39 @@ put:
               properties:
                 name:
                   type: string
+                  minLength: 1
                 description:
                   type: string
   responses:
     '200':
-      description: Proposed acceptance response, not a guarantee of completion.
+      description: Snapshot creation accepted, not completed.
       content:
         application/json:
           schema:
             type: object
+            required: [success, processIds]
             properties:
               success:
                 type: boolean
+                const: true
               processIds:
                 type: array
-                description: Proposed process IDs; availability and cardinality require review.
+                minItems: 1
                 items:
                   type: integer
                   format: int64
+    '400':
+      description: Invalid snapshot details.
+      $ref: ../components/responses/4xx.yaml
+    '403':
+      description: The caller is not authorized to create snapshots.
+      $ref: ../components/responses/4xx.yaml
+    '404':
+      description: Datastore not found in the caller's scope.
+      $ref: ../components/responses/4xx.yaml
+    '409':
+      description: Snapshot creation is unsupported or conflicts with an operation in progress.
+      $ref: ../components/responses/4xx.yaml
     '4XX':
       $ref: ../components/responses/4xx.yaml
     '5XX':

@@ -1,13 +1,25 @@
 post:
-  summary: "PROPOSED: Start datastore snapshot VM recovery (not available)"
+  summary: Recover VMs from a datastore snapshot
   description: |
-    PROPOSED / not available. This is a review candidate, not an implemented
-    public API. Provider-backed VM recovery is not implemented. VM selection,
-    recovery isolation and destination, authorization, idempotency, validation,
-    asynchronous status, partial results and error semantics require design
-    review. The request, response code and fields are illustrative proposals.
-    Process IDs are a candidate link to the existing GET /api/processes/{id},
-    not an implemented recovery integration.
+    Starts recovery of selected VMs from a snapshot belonging to the specified
+    datastore. The caller must be authorized to access the datastore and
+    snapshot and to recover every selected VM. Existing selected VMs are restored
+    in place. Running selected VMs are stopped before replacement and restarted
+    only after successful replacement; selected VMs that were already stopped
+    remain off. If replacement fails or the VM state is uncertain, the affected
+    VM is kept off. Selected deleted VMs are recreated. Unselected VMs are
+    unchanged; recovery does not revert the entire datastore.
+
+    Poll GET /api/data-stores/{dataStoreId}/recoveries/{recoveryId} for
+    per-VM outcomes and GET /api/processes/{id} for process details. Acceptance
+    does not guarantee completion. A failed VM does not roll back VMs already
+    recovered successfully.
+
+    Retry a timed-out request with the same Idempotency-Key, caller, datastore
+    and body. An exact replay returns the same recovery; reuse of the key with
+    a different body for that caller and datastore returns 409. Keys are retained
+    until at least 24 hours after the recovery reaches a terminal state; a retry
+    after that interval can start another recovery.
   operationId: createDatastoreRecovery
   tags:
     - Datastores
@@ -15,40 +27,76 @@ post:
     - name: dataStoreId
       in: path
       required: true
-      description: Proposed Morpheus datastore ID; identifier semantics require review.
+      description: Morpheus datastore ID.
       schema:
         type: integer
         format: int64
+    - name: Idempotency-Key
+      in: header
+      required: true
+      description: Nonblank key identifying this recovery request for the caller and datastore.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+        pattern: '\S'
   requestBody:
-    description: Proposed recovery selection; field requirements and empty selection semantics require review.
+    required: true
     content:
       application/json:
         schema:
           type: object
+          required: [recovery]
           properties:
             recovery:
               type: object
+              required: [snapshotId, vmIds]
               properties:
                 snapshotId:
                   type: integer
                   format: int64
-                  description: Proposed snapshot identifier; type and scope require review.
+                  description: ID of a snapshot belonging to the datastore.
                 vmIds:
                   type: array
-                  description: Proposed catalog VM identifiers; type and selection semantics require review.
+                  minItems: 1
+                  uniqueItems: true
+                  description: VM identifiers from this snapshot's VM catalog.
                   items:
-                    type: integer
-                    format: int64
+                    type: string
+                    minLength: 1
   responses:
     '202':
-      description: Proposed acceptance response, not a guarantee of completion.
+      description: Recovery accepted, or the existing recovery returned on an exact replay.
       content:
         application/json:
           schema:
             type: object
+            required: [recovery]
             properties:
               recovery:
-                $ref: ../components/schemas/datastoreRecoveryProposal.yaml
+                type: object
+                required: [id, processId]
+                properties:
+                  id:
+                    type: integer
+                    format: int64
+                    description: Recovery ID scoped to the datastore.
+                  processId:
+                    type: integer
+                    format: int64
+                    description: ID of the recovery process.
+    '400':
+      description: Invalid request or empty, duplicate or invalid VM selection.
+      $ref: ../components/responses/4xx.yaml
+    '403':
+      description: The caller is not authorized to recover the selected resources.
+      $ref: ../components/responses/4xx.yaml
+    '404':
+      description: Datastore or snapshot not found in the caller's scope.
+      $ref: ../components/responses/4xx.yaml
+    '409':
+      description: The snapshot cannot be recovered or the idempotency key was reused with a different body.
+      $ref: ../components/responses/4xx.yaml
     '4XX':
       $ref: ../components/responses/4xx.yaml
     '5XX':

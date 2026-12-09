@@ -1,10 +1,11 @@
 delete:
-  summary: "PROPOSED: Delete a datastore snapshot (not available)"
+  summary: Delete a datastore snapshot
   description: |
-    PROPOSED / not available. This is a review candidate, not an implemented
-    public API. Snapshot identity, authorization, idempotency, asynchronous
-    behavior and error semantics require design review. The response code and
-    body are illustrative proposals.
+    Starts deletion of a snapshot belonging to the specified datastore. The
+    caller must be authorized to delete snapshots. Poll each returned process
+    ID with GET /api/processes/{id}; acceptance does not guarantee deletion.
+    Provider dependencies may prevent deletion. A snapshot belonging to another
+    datastore is not found in this scope.
   operationId: deleteDatastoreSnapshot
   tags:
     - Datastores
@@ -12,24 +13,44 @@ delete:
     - name: dataStoreId
       in: path
       required: true
-      description: Proposed Morpheus datastore ID; identifier semantics require review.
+      description: Morpheus datastore ID.
       schema:
         type: integer
         format: int64
     - name: snapshotId
       in: path
       required: true
-      description: Proposed snapshot ID; identifier semantics require review.
+      description: Datastore-scoped snapshot ID.
       schema:
         type: integer
         format: int64
   responses:
     '200':
-      description: Proposed response; completion semantics require review.
+      description: Snapshot deletion accepted, not completed.
       content:
         application/json:
           schema:
-            $ref: ../components/schemas/200-success.yaml
+            type: object
+            required: [success, processIds]
+            properties:
+              success:
+                type: boolean
+                const: true
+              processIds:
+                type: array
+                minItems: 1
+                items:
+                  type: integer
+                  format: int64
+    '403':
+      description: The caller is not authorized to delete the snapshot.
+      $ref: ../components/responses/4xx.yaml
+    '404':
+      description: Datastore or snapshot not found in the caller's scope.
+      $ref: ../components/responses/4xx.yaml
+    '409':
+      description: Snapshot deletion is unsupported, blocked by a dependency or conflicts with an operation in progress.
+      $ref: ../components/responses/4xx.yaml
     '4XX':
       $ref: ../components/responses/4xx.yaml
     '5XX':

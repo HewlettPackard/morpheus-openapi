@@ -1,11 +1,18 @@
 get:
-  summary: "PROPOSED: Get a datastore recovery (not available)"
+  summary: Get a datastore recovery
   description: |
-    PROPOSED / not available. This is a review candidate, not an implemented
-    public API. Provider-backed recovery is not implemented. Authorization,
-    recovery identity, asynchronous status, process linkage, failure details,
-    per-VM and partial results, retention and error semantics require design
-    review. The response code and fields are illustrative proposals.
+    Returns the status and per-VM outcomes of a recovery belonging to the
+    specified datastore. The caller must be authorized to view the recovery
+    and its datastore. A recovery belonging to another datastore is not found
+    in this scope. Poll GET /api/processes/{id} using `processId` for process
+    details.
+
+    `pending` and `running` are nonterminal. `complete` means all selected VMs
+    were recovered; `failed` means none were recovered; `partial` means at
+    least one succeeded and at least one failed. Terminal results include one
+    outcome for every selected VM. A recovery-level failure marks each VM not
+    recovered as failed; successful VMs are not rolled back. Failed recovery
+    may leave resources requiring cleanup.
   operationId: getDatastoreRecovery
   tags:
     - Datastores
@@ -13,27 +20,84 @@ get:
     - name: dataStoreId
       in: path
       required: true
-      description: Proposed Morpheus datastore ID; identifier semantics require review.
+      description: Morpheus datastore ID.
       schema:
         type: integer
         format: int64
     - name: recoveryId
       in: path
       required: true
-      description: Proposed recovery ID; identifier semantics require review.
+      description: Recovery ID scoped to the datastore.
       schema:
         type: integer
         format: int64
   responses:
     '200':
-      description: Proposed recovery status and outcomes; semantics require review.
+      description: Recovery status and VM outcomes.
       content:
         application/json:
           schema:
             type: object
+            required: [recovery]
             properties:
               recovery:
-                $ref: ../components/schemas/datastoreRecoveryProposal.yaml
+                type: object
+                required: [id, snapshotId, processId, status, vmResults]
+                properties:
+                  id:
+                    type: integer
+                    format: int64
+                  snapshotId:
+                    type: integer
+                    format: int64
+                  processId:
+                    type: integer
+                    format: int64
+                  status:
+                    type: string
+                    enum: [pending, running, complete, failed, partial]
+                  error:
+                    type: string
+                    description: Recovery-level failure detail, when applicable.
+                  vmResults:
+                    type: array
+                    description: One entry for each selected VM, including while recovery is running.
+                    items:
+                      type: object
+                      required: [vmId, status]
+                      allOf:
+                        - if:
+                            properties:
+                              status:
+                                const: complete
+                          then:
+                            required: [serverId]
+                        - if:
+                            properties:
+                              status:
+                                const: failed
+                          then:
+                            required: [error]
+                      properties:
+                        vmId:
+                          type: string
+                          description: VM identifier from the snapshot catalog.
+                        status:
+                          type: string
+                          enum: [pending, running, complete, failed]
+                        error:
+                          type: string
+                          description: Failure detail when the VM recovery fails.
+                        serverId:
+                          type: integer
+                          format: int64
+                          description: Morpheus ID of the restored existing VM or recreated deleted VM when recovery completes.
+    '403':
+      description: The caller is not authorized to view the recovery.
+      $ref: ../components/responses/4xx.yaml
+    '404':
+      description: Datastore or recovery not found in the caller's scope.
+      $ref: ../components/responses/4xx.yaml
     '4XX':
       $ref: ../components/responses/4xx.yaml
     '5XX':

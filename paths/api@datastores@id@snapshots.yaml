@@ -2,62 +2,132 @@ parameters:
   - name: dataStoreId
     in: path
     required: true
-    description: Proposed Morpheus datastore ID; identifier semantics require review.
+    description: Morpheus datastore ID.
     schema:
       type: integer
       format: int64
 get:
-  summary: "PROPOSED: List datastore snapshots (not available)"
+  summary: List datastore snapshots
   description: |
-    PROPOSED / not available. This is a review candidate, not an implemented
-    public API. Snapshot identity, provider support, authorization and paging
-    (including whether the list is complete) require design review.
-    The response code and fields are illustrative proposals.
+    Returns datastore-scoped snapshots recorded for the specified datastore.
+    The caller must be authorized to view the datastore and its snapshots.
+    Results use offset pagination; `max` defaults to 25 and `offset` to 0.
   operationId: listDatastoreSnapshots
   tags:
     - Datastores
+  parameters:
+    - name: max
+      in: query
+      description: Maximum number of snapshots to return.
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+        default: 25
+    - name: offset
+      in: query
+      description: Number of snapshots to skip.
+      schema:
+        type: integer
+        format: int64
+        minimum: 0
+        default: 0
   responses:
     '200':
-      description: Proposed snapshot list; response semantics require review.
+      description: Datastore snapshot list.
       content:
         application/json:
           schema:
             type: object
+            required: [snapshots, meta]
             properties:
               snapshots:
                 type: array
                 items:
                   type: object
+                  required: [id, name, status, dateCreated]
                   properties:
                     id:
                       type: integer
                       format: int64
                     name:
                       type: string
+                    description:
+                      type: [string, 'null']
                     status:
                       type: string
-                      description: Proposed status; values and meaning require review.
+                      description: Snapshot status.
+                    dateCreated:
+                      type: string
+                      format: date-time
+              meta:
+                type: object
+                required: [offset, max, size, total]
+                properties:
+                  offset:
+                    type: integer
+                    format: int64
+                  max:
+                    type: integer
+                    format: int64
+                  size:
+                    type: integer
+                    format: int64
+                  total:
+                    type: integer
+                    format: int64
+    '400':
+      description: Invalid pagination parameters.
+      $ref: ../components/responses/4xx.yaml
+    '403':
+      description: The caller is not authorized to view snapshots.
+      $ref: ../components/responses/4xx.yaml
+    '404':
+      description: Datastore not found in the caller's scope.
+      $ref: ../components/responses/4xx.yaml
     '4XX':
       $ref: ../components/responses/4xx.yaml
     '5XX':
       $ref: ../components/responses/5xx.yaml
 delete:
-  summary: "PROPOSED: Delete all datastore snapshots (not available)"
+  summary: Delete all datastore snapshots
   description: |
-    PROPOSED / not available. This is a review candidate, not an implemented
-    public API. Scope of "all", authorization, idempotency, asynchronous
-    behavior, partial failure and error semantics require design review.
-    The response code and body are illustrative proposals.
+    Starts deletion of the datastore-scoped snapshots of the specified datastore.
+    The caller must be authorized to delete snapshots. Deletion is asynchronous;
+    poll each returned process ID with GET /api/processes/{id}. A successful
+    response indicates acceptance, not completion. An empty datastore returns
+    an empty `processIds` array. Provider dependencies may prevent deletion;
+    inspect every process for failures. Successfully deleted snapshots are not
+    restored if another deletion fails.
   operationId: deleteAllDatastoreSnapshots
   tags:
     - Datastores
   responses:
     '200':
-      description: Proposed response; completion semantics require review.
+      description: Deletions accepted, or no snapshots to delete.
       content:
         application/json:
           schema:
-            $ref: ../components/schemas/200-success.yaml
+            type: object
+            required: [success, processIds]
+            properties:
+              success:
+                type: boolean
+                const: true
+              processIds:
+                type: array
+                items:
+                  type: integer
+                  format: int64
+    '403':
+      description: The caller is not authorized to delete snapshots.
+      $ref: ../components/responses/4xx.yaml
+    '404':
+      description: Datastore not found in the caller's scope.
+      $ref: ../components/responses/4xx.yaml
+    '409':
+      description: Snapshot deletion is unsupported or conflicts with an operation in progress.
+      $ref: ../components/responses/4xx.yaml
     '4XX':
       $ref: ../components/responses/4xx.yaml
     '5XX':
