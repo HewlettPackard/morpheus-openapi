@@ -1,6 +1,11 @@
 get:
   summary: Get a Cluster Package's Config (Kubernetes)
-  description: Returns the current configuration for the package that a user can inspect, customise, and apply/install again.
+  description: |
+    Returns the current configuration for the package that a user can inspect, customise, and apply/install again.
+
+    Returns `404` when the cluster does not exist or is not visible to the caller's account. A cluster is visible when the account owns it, it is shared with the account, or it is on a resource pool the account can use or that is public. Returns `400` when the cluster is not a Kubernetes cluster.
+
+    Returns `404` when the package is not a Kubernetes package of the cluster's layout or installed packages, is disabled, is an uploaded addon package, or has no config.
   operationId: getClusterPackageConfig
   tags:
     - Clusters
