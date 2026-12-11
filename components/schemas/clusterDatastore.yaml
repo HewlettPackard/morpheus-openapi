@@ -15,6 +15,17 @@ properties:
       id:
         type: integer
         format: int64
+      encryptionCapable:
+        type: boolean
+        description: Whether this datastore type can hold encrypted volumes. Always `true` or `false`. For example, the HVM Directory, Logical Volume, NFS and HPE Clustered (Shared LUN) datastore types are capable.
+  encryptionCapable:
+    type: boolean
+    description: |-
+      Whether this datastore can hold encrypted volumes. Always `true` or `false`. Requires `datastoreType.encryptionCapable`;
+      a logical datastore must also be an LVM pool, and a file-based datastore must also have a valid mount path.
+      A datastore cluster is capable when at least one of its member datastores is. Encrypting a volume on block-based
+      storage additionally needs a secure metadata datastore (`supportsVmSecureMetadata`) in the same cluster, which is
+      checked when the volume is created.
   storageServer:
     type: object
     properties:

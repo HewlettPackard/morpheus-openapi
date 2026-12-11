@@ -677,6 +677,8 @@ paths:
     $ref: paths/api@instances@id@unlock.yaml
   /api/instances/{id}/validate-apply:
     $ref: paths/api@instances@id@validate-apply.yaml
+  /api/instances/{id}/volumes:
+    $ref: paths/api@instances@id@volumes.yaml
   /api/instances/{id}/workflow:
     $ref: paths/api@instances@id@workflow.yaml
   /api/instances/bulk-move:

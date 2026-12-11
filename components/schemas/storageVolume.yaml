@@ -229,6 +229,25 @@ properties:
       - 'null'
     format: string
     description: Storage Profile Code for the volume storage profile assignment. eg. `"kvm-cache-none"` or `"kvm-cache-directsync"`. Use `/api/provision-types?code=kvm` to see the available `storageProfiles` for HVM and KVM.
+  isEncrypted:
+    type: boolean
+    description: Whether the volume is encrypted with a key provider. Always `true` or `false`. Encryption is set when the volume is created and cannot be changed afterwards.
+  keyProviderId:
+    type:
+      - string
+      - 'null'
+    format: uuid
+    description: The `providerId` of the key provider that holds the volume's key. `null` when the volume is not encrypted.
+  keyVersion:
+    type:
+      - integer
+      - 'null'
+    description: The key provider key version that protects the volume's key. Changes when the volume is re-keyed after a key provider rotation. `null` when the volume is not encrypted.
+  keyId:
+    type:
+      - string
+      - 'null'
+    description: Identifier of the volume's own encryption key. Key material is never returned. `null` when the volume is not encrypted.
   account:
     type: object
     properties:
