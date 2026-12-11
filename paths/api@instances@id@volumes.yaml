@@ -1,0 +1,84 @@
+get:
+  summary: Get Instance Volumes
+  description: |-
+    This endpoint retrieves the volumes of the first container (node) of an instance, in the shape used to build the
+    `volumes` array of a resize request. For a container-based instance, a single `root` entry with `id` `"-1"` is returned.
+  operationId: listInstanceVolumes
+  tags:
+    - Instances
+  parameters:
+    - $ref: ../components/parameters/id-path.yaml
+  responses:
+    '200':
+      description: Successful Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              volumes:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      oneOf:
+                        - type: integer
+                          format: int64
+                        - type: string
+                    name:
+                      type: string
+                    size:
+                      type: integer
+                      format: int64
+                      description: Size of the volume in GB.
+                    rootVolume:
+                      type:
+                        - boolean
+                        - string
+                      description: Returned as the string `"true"` or `"false"` for container-based instances.
+                    resizeable:
+                      type: boolean
+                    removable:
+                      type:
+                        - boolean
+                        - string
+                      description: Returned as the string `"true"` or `"false"` for container-based instances.
+                    displayOrder:
+                      type: integer
+                    type:
+                      type: integer
+                      format: int64
+                      description: The id of the volume's storage type.
+                    datastoreId:
+                      type:
+                        - string
+                        - 'null'
+                      description: The datastore selection for the volume, eg. a datastore id, `auto` or `autoCluster`.
+                    resourcePoolId:
+                      type:
+                        - integer
+                        - 'null'
+                      format: int64
+                    isEncrypted:
+                      type: boolean
+                      description: Whether the volume is encrypted with a key provider. Always `true` or `false`. Not returned for container-based instances.
+          examples:
+            Instance Volumes Response:
+              value:
+                volumes:
+                  - id: 2171
+                    name: root
+                    size: 20
+                    rootVolume: true
+                    resizeable: true
+                    removable: false
+                    displayOrder: 0
+                    type: 1
+                    datastoreId: '12'
+                    resourcePoolId: 5
+                    isEncrypted: true
+    '4XX':
+      $ref: ../components/responses/4xx.yaml
+    '5XX':
+      $ref: ../components/responses/5xx.yaml
