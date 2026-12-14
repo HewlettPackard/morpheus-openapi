@@ -1,7 +1,8 @@
 # .github/workflows/redocly.yml
 # Publishes the spec to the HPE Developer Portal (Redocly project morpheus-developer).
 # Runs beside readme-io.yml; it does not change the ReadMe publish.
-# Auth is GitHub OIDC: the project trusts this repo under Remote content > CI/CD access.
+# Auth is a Redocly org API key in the repo secret REDOCLY_AUTHORIZATION.
+# Redocly CLI 2.91 has no GitHub OIDC support yet.
 
 name: Sync OpenAPI to Redocly
 on:
@@ -12,7 +13,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  id-token: write
 jobs:
   push:
     runs-on: ubuntu-latest
@@ -21,15 +21,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # index.yaml gives portal URLs /apis/morpheus/<version>/<tag> (no /openapi segment).
       - name: Bundle spec
-        run: npx -y @redocly/cli@2 bundle openapi.yaml -o redocly/openapi.yaml
+        run: npx -y @redocly/cli@2 bundle openapi.yaml -o redocly/index.yaml
       - name: Inline example refs
         run: |
           npm install --no-save --no-package-lock js-yaml@4
-          node .github/scripts/inline-examples.mjs redocly/openapi.yaml paths
+          node .github/scripts/inline-examples.mjs redocly/index.yaml paths
       - name: Push to Redocly
+        env:
+          REDOCLY_AUTHORIZATION: ${{ secrets.REDOCLY_AUTHORIZATION }}
         run: >-
-          npx -y @redocly/cli@2 push redocly/openapi.yaml
+          npx -y @redocly/cli@2 push redocly/index.yaml
           --organization hpe
           --project morpheus-developer
           --mount-path "apis/morpheus/${GITHUB_REF_NAME#dev-}"
