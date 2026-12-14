@@ -1,0 +1,43 @@
+# .github/workflows/redocly.yml
+# Publishes the spec to the HPE Developer Portal (Redocly project morpheus-developer).
+# Runs beside readme-io.yml; it does not change the ReadMe publish.
+# Auth is GitHub OIDC: the project trusts this repo under Remote content > CI/CD access.
+
+name: Sync OpenAPI to Redocly
+on:
+  push:
+    branches:
+      - 'dev-9.1'
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bundle spec
+        run: npx -y @redocly/cli@2 bundle openapi.yaml -o redocly/openapi.yaml
+      - name: Inline example refs
+        run: |
+          npm install --no-save --no-package-lock js-yaml@4
+          node .github/scripts/inline-examples.mjs redocly/openapi.yaml paths
+      - name: Push to Redocly
+        run: >-
+          npx -y @redocly/cli@2 push redocly/openapi.yaml
+          --organization hpe
+          --project morpheus-developer
+          --mount-path "apis/morpheus/${GITHUB_REF_NAME#dev-}"
+          --branch "$GITHUB_REF_NAME"
+          --default-branch "$GITHUB_REF_NAME"
+          --author "$GITHUB_ACTOR <$GITHUB_ACTOR@users.noreply.github.com>"
+          --commit-sha "$GITHUB_SHA"
+          --commit-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA"
+          --namespace "$GITHUB_REPOSITORY_OWNER"
+          --repository "${GITHUB_REPOSITORY#*/}"
+          --message "morpheus-openapi $GITHUB_REF_NAME ${GITHUB_SHA::7}"
+          --replace
