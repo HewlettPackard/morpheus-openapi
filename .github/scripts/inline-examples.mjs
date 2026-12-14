@@ -1,6 +1,7 @@
 // Inlines `value: {$ref: ../components/examples/*.json}` in a bundled Morpheus spec.
 // OpenAPI treats `value` as a literal, so bundlers leave these refs as-is and
 // Redocly renders the raw $ref. ReadMe resolves them, which hid the issue upstream.
+// It also rewrites ReadMe-style /reference/<operationid> links to Realm anchors.
 // shortcut: line-based rewrite of the bundled file; drop this script once
 // paths/ stop placing $ref under `value:`.
 //
@@ -35,8 +36,24 @@ for (let i = 1; i < lines.length; i++) {
   }
 }
 
-const out = lines.join('\n');
+// ReadMe links operations as /reference/<lowercase operationId>. Realm resolves
+// spec links relative to the spec file, so use its #operation/<operationId> anchor.
+const opIds = new Map();
+for (const ops of Object.values(yaml.load(lines.join('\n')).paths ?? {})) {
+  for (const op of Object.values(ops)) {
+    if (op?.operationId) opIds.set(op.operationId.toLowerCase(), op.operationId);
+  }
+}
+let links = 0;
+const out = lines
+  .join('\n')
+  .replace(/\]\(\/reference\/([\w-]+)\)/g, (match, id) => {
+    const opId = opIds.get(id.toLowerCase());
+    if (!opId) return match;
+    links++;
+    return `](#operation/${opId})`;
+  });
 yaml.load(out); // throws if the rewrite produced invalid YAML
 writeFileSync(file, out);
-console.log(`inlined ${count} examples`);
+console.log(`inlined ${count} examples, rewrote ${links} ReadMe links`);
 if (skipped.size) console.warn(`skipped ${skipped.size} files:\n  ${[...skipped].join('\n  ')}`);
