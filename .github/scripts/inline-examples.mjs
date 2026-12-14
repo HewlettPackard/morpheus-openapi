@@ -6,8 +6,8 @@
 // paths/ stop placing $ref under `value:`.
 //
 // Usage:
-//   npx @redocly/cli bundle openapi.yaml -o redocly/openapi.yaml
-//   node .github/scripts/inline-examples.mjs redocly/openapi.yaml paths
+//   npx @redocly/cli bundle openapi.yaml -o redocly/index.yaml
+//   node .github/scripts/inline-examples.mjs redocly/index.yaml paths
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import yaml from 'js-yaml';
