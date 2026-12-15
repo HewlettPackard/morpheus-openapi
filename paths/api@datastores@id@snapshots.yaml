@@ -60,6 +60,10 @@ get:
                     dateCreated:
                       type: string
                       format: date-time
+                    maxStorage:
+                      type: [integer, 'null']
+                      format: int64
+                      description: Snapshot size in bytes reported by the storage provider, when available.
               meta:
                 type: object
                 required: [offset, max, size, total]

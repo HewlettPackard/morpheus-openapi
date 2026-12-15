@@ -61,6 +61,12 @@ get:
                       description: Opaque snapshot-scoped VM identifier.
                     name:
                       type: string
+                    action:
+                      type: string
+                      enum: [restore, recreate]
+                      description: |
+                        Recovery action for the VM: `restore` reverts the existing VM in place;
+                        `recreate` recreates a VM that no longer exists.
               meta:
                 type: object
                 required: [offset, max, size, total]
