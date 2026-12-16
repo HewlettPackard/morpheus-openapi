@@ -35,7 +35,7 @@ jobs:
           npx -y @redocly/cli@2 push redocly/index.yaml
           --organization hpe
           --project morpheus-developer
-          --mount-path "apis/morpheus/${GITHUB_REF_NAME#dev-}"
+          --mount-path "apis/morpheus/@${GITHUB_REF_NAME#dev-}"
           --branch "$GITHUB_REF_NAME"
           --default-branch "$GITHUB_REF_NAME"
           --author "$GITHUB_ACTOR <$GITHUB_ACTOR@users.noreply.github.com>"
