@@ -70,28 +70,85 @@ post:
     '5XX':
       $ref: ../components/responses/5xx.yaml
 delete:
-  summary: Uninstall license key
-  description: >-
-    Uninstall your appliance license(s), leaving the appliance with no license
-    installed. This will change the enabled features and capabilities of your
-    Morpheus appliance. 
-    The `keyId` parameter can be used to only uninstall a specific license
+  summary: Uninstall License Key
+  description: |
+    Uninstall one installed license, or every installed license. This will change the enabled features and
+    capabilities of your Morpheus appliance.
+
+    Pass `keyId` (the first 8 characters of the license key, matched case-insensitively) to uninstall the matching
+    license. To uninstall every installed license, omit `keyId` and pass `all=true`. When `keyId` is given, `all` is
+    ignored. The licenses are deactivated together or not at all.
+
+    Returns HTTP 400 when neither `keyId` nor `all=true` is given, when `keyId` is not exactly 8 characters, when no
+    installed license matches `keyId`, when `all=true` is given but no license is installed, or when the uninstall
+    fails. Returns HTTP 200 with a `warning` when the licenses were uninstalled but the appliance could not refresh
+    its license configuration afterwards.
+
+    Requires **full** permission on `admin-appliance`.
   operationId: uninstallLicense
   tags:
     - License
   parameters:
     - name: keyId
       in: query
-      description: Key ID (only the first 8 characters are required to identify license to uninstall).
+      description: >-
+        Key ID, the first 8 characters of the license key to uninstall. Matched case-insensitively. Required unless
+        `all` is `true`.
       schema:
         type: string
+        minLength: 8
+        maxLength: 8
+    - name: all
+      in: query
+      description: Pass `true` to uninstall every installed license. Only used when `keyId` is not given.
+      schema:
+        type: boolean
+        default: false
   responses:
     '200':
       description: License uninstalled successfully.
       content:
         application/json:
           schema:
-            $ref: ../components/schemas/200-success.yaml
+            type: object
+            properties:
+              success:
+                type: boolean
+              warning:
+                type: string
+                description: >-
+                  Present only when the licenses were uninstalled but refreshing the license configuration failed.
+          examples:
+            uninstallLicense:
+              value:
+                $ref: ../components/examples/licenseUninstall.json
+            uninstallLicenseRefreshFailed:
+              value:
+                $ref: ../components/examples/licenseUninstallRefreshFailed.json
+    '400':
+      description: >-
+        `keyId` and `all=true` were both missing, `keyId` was not 8 characters, no matching license was installed, or
+        the uninstall failed. No license was uninstalled.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/Error.yaml
+          examples:
+            keyIdRequired:
+              value:
+                $ref: ../components/examples/licenseUninstallKeyIdRequired.json
+            keyIdLength:
+              value:
+                $ref: ../components/examples/licenseUninstallKeyIdLength.json
+            keyIdNotFound:
+              value:
+                $ref: ../components/examples/licenseUninstallKeyIdNotFound.json
+            noneInstalled:
+              value:
+                $ref: ../components/examples/licenseUninstallNoneInstalled.json
+            uninstallFailed:
+              value:
+                $ref: ../components/examples/licenseUninstallFailed.json
     '4XX':
       $ref: ../components/responses/4xx.yaml
     '5XX':
