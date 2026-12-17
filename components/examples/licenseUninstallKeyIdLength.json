@@ -1,0 +1,4 @@
+{
+  "success": false,
+  "msg": "A license keyId must be the first 8 characters of the license key."
+}
