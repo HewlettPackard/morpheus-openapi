@@ -72,19 +72,29 @@ post:
 delete:
   summary: Uninstall license key
   description: >-
-    Uninstall your appliance license(s), leaving the appliance with no license
-    installed. This will change the enabled features and capabilities of your
-    Morpheus appliance. 
-    The `keyId` parameter can be used to only uninstall a specific license
+    Uninstall installed appliance license(s). This will change the enabled features and
+    capabilities of your Morpheus appliance.
+    Pass `keyId` to uninstall only the license(s) whose key starts with it.
+    Pass `all=true` to uninstall every installed license, leaving the appliance with no license.
+    One of `keyId` or `all=true` is required; a request with neither returns 400 and uninstalls nothing.
   operationId: uninstallLicense
   tags:
     - License
   parameters:
     - name: keyId
       in: query
-      description: Key ID (only the first 8 characters are required to identify license to uninstall).
+      description: >-
+        The first 8 characters of the license key, as returned in `keyId` by GET /api/license.
+        Required unless `all=true`. Matched case-insensitively.
       schema:
         type: string
+        minLength: 8
+        maxLength: 8
+    - name: all
+      in: query
+      description: Set to `true` to uninstall every installed license. Ignored when `keyId` is given.
+      schema:
+        type: boolean
   responses:
     '200':
       description: License uninstalled successfully.
