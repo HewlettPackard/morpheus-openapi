@@ -2,6 +2,10 @@ post:
   summary: Apply package to Cluster (Kubernetes)
   description: |
     Installs the given package along with changes to the package config.
+
+    Returns `404` when the cluster does not exist or is not visible to the caller's account. A cluster is visible when the account owns it, it is shared with the account, or it is on a resource pool the account can use or that is public. Returns `400` when the cluster is not a Kubernetes cluster.
+
+    Returns `404` when the package is not a Kubernetes package of the cluster's layout or installed packages, is disabled, or is an uploaded addon package.
   operationId: applyClusterPackage
   tags:
     - Clusters

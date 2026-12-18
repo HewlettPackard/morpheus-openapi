@@ -2,6 +2,8 @@ get:
   summary: Get a Cluster's Packages (Kubernetes)
   description: |
     List cluster packages. Installed packages are marked by "installed=true" and optional packages are marked by "required=false". Packages with user customisable config are marked by "configurable=true".
+
+    Returns `404` when the cluster does not exist or is not visible to the caller's account. A cluster is visible when the account owns it, it is shared with the account, or it is on a resource pool the account can use or that is public. Returns `400` when the cluster is not a Kubernetes cluster.
   operationId: listClusterInstalledPackages
   tags:
     - Clusters
